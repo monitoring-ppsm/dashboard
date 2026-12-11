@@ -9,28 +9,32 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
   .top{background:#fff;border-bottom:4px solid var(--red);padding:14px 18px}
-  .top div{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .top div{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
   .logo{width:44px;height:44px;border-radius:12px;background:var(--red);display:grid;place-items:center;flex:none}
   .top h1{margin:0;font-size:22px;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
-  main{max-width:1100px;margin:0 auto;padding:16px 18px 56px}
+  main{max-width:760px;margin:0 auto;padding:16px 18px 56px}
   a.back{display:inline-block;color:var(--blue);font-weight:700;letter-spacing:.04em;text-decoration:none;text-transform:uppercase;font-size:14px;padding:6px 0}
-  a.back:hover,a.alt:hover{text-decoration:underline}
-  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 10px}
-  h2{margin:0;font-size:18px}
-  #stat{font-size:13px;color:var(--mute)} #stat.err{color:var(--red)}
-  button{height:42px;border:0;border-radius:10px;padding:0 16px;font:700 15px inherit;font-family:inherit;background:var(--blue);color:#fff;cursor:pointer}
-  button:focus-visible,a:focus-visible{outline:3px solid #9db8e6;outline-offset:2px}
-  .wrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:14px;background:#fff}
-  table{border-collapse:collapse;font-size:13px}
-  td{border:1px solid #e3e7ee;padding:4px 8px;white-space:pre-line;vertical-align:middle;font-variant-numeric:tabular-nums}
-  .kanan{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .pill{display:inline-flex;align-items:center;gap:8px;background:#e3f3ee;color:#0a4d3f;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
-  .dot{width:10px;height:10px;border-radius:50%;background:#12a06a}
-  .zm{display:flex;gap:6px}
-  .zm button{width:42px;padding:0;background:#fff;color:var(--blue);border:1px solid var(--line)}
-  .zm button.w{width:auto;padding:0 12px}
-  @media (prefers-reduced-motion:no-preference){.dot{animation:p 1.8s ease-in-out infinite}@keyframes p{50%{opacity:.3}}}
-  a.alt{display:inline-block;margin-top:14px;color:var(--blue);font-weight:700;text-decoration:none}
+  a.back:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:3px solid #9db8e6;outline-offset:2px}
+  h2{margin:6px 0 2px;font-size:20px}
+  #stat{min-height:20px;margin:2px 0 6px;font-size:13px;color:var(--mute)}
+  #stat.err{color:var(--red)}
+  .gt{margin:14px 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{height:44px;border:1px solid var(--line);border-radius:999px;padding:0 18px;font:700 16px inherit;font-family:inherit;background:#fff;color:var(--navy);cursor:pointer}
+  .chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .judul{text-align:center;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mute);font-size:14px;margin:22px 0 10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px}
+  .card.sum{border-color:var(--blue);background:#f3f7fd}
+  .nm{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;font-size:17px;margin-bottom:6px}
+  .nm small{font-weight:700;color:var(--mute);font-size:13px;letter-spacing:.04em}
+  .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #edf0f6}
+  .it:first-of-type{border-top:0}
+  .lb{display:flex;align-items:center;gap:10px;font-size:15px;text-transform:uppercase;letter-spacing:.03em;font-weight:700}
+  .lb i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+  .vl{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .vl.kosong{color:#a3a9bf;font-weight:600}
+  .cat{margin:14px 0 0;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -41,151 +45,132 @@
 
 <main>
   <a class="back" href="index.html">&larr; Kembali ke menu</a>
-  <div class="bar">
-    <div><h2>Target PPSM</h2><span id="stat" role="status"></span></div>
-    <div class="kanan">
-      <span class="pill" title="Jumlah orang yang sedang membuka halaman ini"><span class="dot" aria-hidden="true"></span><span id="online">- online</span></span>
-      <div class="zm" role="group" aria-label="Ukuran tampilan">
-        <button type="button" id="zm" aria-label="Perkecil">&minus;</button>
-        <button type="button" id="zp" aria-label="Perbesar">+</button>
-        <button type="button" id="zf" class="w">Pas layar</button>
-      </div>
-    </div>
+  <h2>Target PPSM</h2>
+  <div id="stat" role="status" aria-live="polite">Memuat data...</div>
+
+  <div id="pilih"></div>
+
+  <div id="isi" hidden>
+    <p class="judul" id="judul"></p>
+    <div id="ringkas"></div>
+    <div id="daftar"></div>
+    <p class="cat">Target diambil dari tab TARGET. Tanda &ndash; berarti target periode itu belum diisi.</p>
   </div>
-  <div class="wrap" id="wrap"><table id="tb"></table></div>
 </main>
 
 <script>
-// ====== GANTI dengan URL web app Apps Script (berakhiran /exec), sama seperti di index.html ======
+// Alamat Apps Script (sama dengan halaman lain)
 const API_URL = 'https://script.google.com/macros/s/AKfycbwxz6zRVoCOB4RTRRk6QKqrthhsrBRYWWOukuKFnv275qOVFY96Khrla79yAQo-bHQJcQ/exec';
-const TAB = 'TARGET';   // nama tab di spreadsheet (harus ada di TAB_BOLEH di Code.gs)
-const POLL = 15000;        // muat ulang otomatis tiap 15 detik
-
-// BEGIN_PURE
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function bangunTabel(d){
-  const hr = new Set(d.hiddenRows), hc = new Set(d.hiddenCols);
-  const merge = {}, tutup = {};
-  d.merges.forEach(m=>{
-    merge[m.r+','+m.c] = m;
-    for(let i=m.r;i<m.r+m.rs;i++) for(let j=m.c;j<m.c+m.cs;j++) if(i!==m.r||j!==m.c) tutup[i+','+j] = 1;
-  });
-  const vis = (set,a,n)=>{let k=0;for(let i=a;i<a+n;i++) if(!set.has(i)) k++;return k||1;};
-  // Warna bersyarat: Apps Script hanya membawa warna tetap, jadi aturan merah dan gradasi dihitung di sini
-  const pn = s => { s = String(s).trim(); return /%$/.test(s) ? parseFloat(s.replace('%','').replace(',','.')) : NaN; };
-  let thr = -1;                                   // baris "Batas merah ACV | Bobot"
-  d.v.forEach((row,i)=>{ if(thr<0 && row.some(x=>/^\s*batas merah/i.test(String(x)))) thr = i; });
-  const batas = {}, tot = [];
-  if(thr>=0){
-    for(let i=0;i<thr;i++) d.v[i].forEach((x,j)=>{
-      const t = String(x).trim().toUpperCase(), m = merge[i+','+j];
-      if(t==='ACV' && m){ for(let k=0;k<m.cs;k++){ const b = pn(d.v[thr][j+k]); if(!isNaN(b)) batas[j+k] = b; } }
-      else if(t==='TOTAL') tot.push(j);
-    });
-  }
-  const grad = {};
-  tot.forEach(j=>{
-    const a = [];
-    for(let i=thr+1;i<d.v.length;i++){ if(hr.has(i)) continue; const v = pn(d.v[i][j]); if(!isNaN(v)) a.push(v); }
-    if(a.length) grad[j] = [Math.min.apply(null,a), Math.max.apply(null,a)];
-  });
-  const warnaCF = (i,j,t)=>{
-    if(thr<0 || i<=thr) return '';
-    const v = pn(t); if(isNaN(v)) return '';
-    if(batas[j]!==undefined && v<batas[j]) return 'background:#ff0000;color:#fff;font-weight:700;';
-    if(grad[j]){
-      const lo = grad[j][0], hi = grad[j][1], f = hi>lo ? (v-lo)/(hi-lo) : 1, c = (a,b)=>Math.round(a+(b-a)*f);
-      return 'background:rgb('+c(255,148)+','+c(242,196)+','+c(204,125)+');';
-    }
-    return '';
-  };
-  let h = '<colgroup>';
-  d.colW.forEach((w,j)=>{if(!hc.has(j)) h += '<col style="min-width:'+Math.round(w*0.8)+'px">';});
-  h += '</colgroup><tbody>';
-  d.v.forEach((row,i)=>{
-    if(hr.has(i)) return;
-    h += '<tr>';
-    row.forEach((txt,j)=>{
-      if(hc.has(j) || tutup[i+','+j]) return;
-      const m = merge[i+','+j];
-      let st = '';
-      const bg = d.bg[i][j], fc = d.fc[i][j], fs = d.fs[i][j], ha = d.ha[i][j];
-      if(bg && bg!=='#ffffff') st += 'background:'+bg+';';
-      if(fc && fc!=='#000000') st += 'color:'+fc+';';
-      if(d.fw[i][j]==='bold') st += 'font-weight:700;';
-      if(fs && fs!==10) st += 'font-size:'+Math.round(fs*1.3)+'px;';
-      const t = String(txt).trim();
-      const num = t!=='' && /^[-+]?[\d.,%\s]+$/.test(t);
-      const al = ha==='center' ? 'center' : ha==='right' ? 'right' : ha==='left' ? 'left' : (num ? 'right' : 'left');
-      st += 'text-align:'+al+';';
-      st += warnaCF(i,j,t);
-      const span = m ? ' colspan="'+vis(hc,m.c,m.cs)+'" rowspan="'+vis(hr,m.r,m.rs)+'"' : '';
-      h += '<td'+span+' style="'+st+'">'+(t===''?'&nbsp;':esc(txt))+'</td>';
-    });
-    h += '</tr>';
-  });
-  return h + '</tbody>';
-}
-// END_PURE
-
+const TAB = 'TARGET';
+const POLL = 30000;   // muat ulang otomatis tiap 30 detik
+const WARNA = [['PSM','#d9191f'],['MURAH','#e58a00'],['PWP','#0b4a9e'],['SERBA','#12a06a'],['SUEGERR','#7b3fb5'],['CEBAN','#0e8fa0']];
+const warna = n => (WARNA.find(w => n.toUpperCase().indexOf(w[0]) >= 0) || [0, '#0b4a9e'])[1];
 const $ = id => document.getElementById(id);
-let reqId = 0, last = '', timer = null, zoom = 1, pertama = true;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// id acak untuk penghitung online (satu per tab browser)
-let CID;
-try { CID = sessionStorage.getItem('cid'); } catch(e) {}
-if(!CID){
-  CID = Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);
-  try { sessionStorage.setItem('cid', CID); } catch(e) {}
+let data = null, sel = '';
+try { sel = localStorage.getItem('targetPeriode') || ''; } catch(e) {}
+
+function parse(v){
+  const hi = v.findIndex(r => String(r[0]).trim().toUpperCase() === 'KODE');
+  if(hi < 1) throw new Error('Susunan tab TARGET tidak dikenali.');
+  const gr = v[hi-1], pr = v[hi], cols = [];
+  let g = '';
+  for(let j = 2; j < pr.length; j++){
+    if(String(gr[j] || '').trim()) g = String(gr[j]).trim();
+    const p = String(pr[j] || '').replace(/DES/i, '').trim();
+    if(g && p) cols.push({j:j, item:g, per:p});
+  }
+  const toko = []; let total = null;
+  for(let i = hi + 1; i < v.length; i++){
+    const k = String(v[i][0] || '').trim();
+    if(!k) continue;
+    if(k.toUpperCase() === 'TOTAL'){ total = v[i]; break; }
+    toko.push({kode:k, nama:String(v[i][1] || '').trim(), row:v[i]});
+  }
+  const per = {};                       // periode -> item yang punya target di periode itu
+  cols.forEach(c => { (per[c.per] = per[c.per] || []).push(c); });
+  const grup = {};                      // kelompok periode: yang itemnya sama dikumpulkan
+  Object.keys(per).forEach(p => {
+    const key = per[p].map(c => c.item).join(' | ');
+    (grup[key] = grup[key] || []).push(p);
+  });
+  const mulai = p => parseInt(p, 10) || 0;
+  Object.keys(grup).forEach(k => grup[k].sort((a, b) => mulai(a) - mulai(b)));
+  return {per:per, grup:grup, toko:toko, total:total};
 }
 
-function setZoom(z){ zoom = Math.min(1.6, Math.max(0.4, z)); $('tb').style.zoom = zoom; }
-function pas(){
-  $('tb').style.zoom = 1;
-  const t = $('tb').offsetWidth, w = $('wrap').clientWidth;
-  setZoom(t > w ? w / t : 1);
+function periodeAwal(d){
+  const hari = new Date().getDate();
+  for(const k of Object.keys(d.grup)){
+    for(const p of d.grup[k]){
+      const m = p.match(/(\d+)\s*[-\u2013]\s*(\d+)/);
+      if(m && hari >= +m[1] && hari <= +m[2]) return p;
+    }
+  }
+  return Object.keys(d.per)[0];
 }
-$('zm').onclick = () => setZoom(zoom - 0.1);
-$('zp').onclick = () => setZoom(zoom + 0.1);
-$('zf').onclick = pas;
 
-function jadwal(){ clearTimeout(timer); timer = setTimeout(muat, POLL); }
+function gambar(){
+  const d = data;
+  if(!d.per[sel]) sel = periodeAwal(d);
+  $('pilih').innerHTML = Object.keys(d.grup).map(k =>
+    '<p class="gt">' + esc(k.split(' | ').join(', ')) + '</p><div class="chips">' +
+    d.grup[k].map(p => '<button type="button" data-p="' + esc(p) + '" aria-pressed="' + (p === sel) + '">' + esc(p.replace('-', '\u2013')) + '</button>').join('') +
+    '</div>').join('');
+  document.querySelectorAll('#pilih button').forEach(b => b.onclick = function(){
+    sel = this.dataset.p;
+    try { localStorage.setItem('targetPeriode', sel); } catch(e) {}
+    gambar();
+  });
+
+  const items = d.per[sel];
+  const baris = (nama, nilai, c) => {
+    const v = String(nilai == null ? '' : nilai).trim();
+    const kosong = !v || v === '0';
+    return '<div class="it"><span class="lb" style="--c:' + warna(c) + '"><i></i>' + esc(nama) + '</span><span class="vl' + (kosong ? ' kosong' : '') + '">' + (kosong ? '&ndash;' : esc(v)) + '</span></div>';
+  };
+  $('judul').textContent = 'Periode ' + sel.replace('-', '\u2013') + ' Desember';
+  $('ringkas').innerHTML = d.total
+    ? '<div class="card sum"><div class="nm">Total semua toko</div>' + items.map(c => baris(c.item, d.total[c.j], c.item)).join('') + '</div>'
+    : '';
+  $('daftar').innerHTML = d.toko.map(t =>
+    '<div class="card"><div class="nm"><span>' + esc(t.nama.replace(/\s*\[.*\]\s*$/, '').replace(/\/F$/, '')) + '</span><small>' + esc(t.kode) + '</small></div>' +
+    items.map(c => baris(c.item, t.row[c.j], c.item)).join('') + '</div>').join('');
+  $('isi').hidden = false;
+}
+
+let timer = null, reqId = 0;
+function jadwal(){ clearTimeout(timer); timer = setTimeout(function(){ if(document.hidden) jadwal(); else muat(); }, POLL); }
 
 function muat(){
   clearTimeout(timer);
-  if(document.hidden){ jadwal(); return; }
-  const id = ++reqId;
-  fetch(API_URL+'?action=tab&name='+encodeURIComponent(TAB)+'&cid='+CID)
-    .then(r=>r.json())
-    .then(function(d){
-      if(!d.ok) throw new Error(d.error || 'Terjadi kesalahan di server.');
-      if(id!==reqId) return;
-      const s = JSON.stringify(d.data);
-      if(s!==last){                       // gambar ulang hanya kalau isinya berubah
-        last = s;
-        try { localStorage.setItem('tab:'+TAB, s); } catch(e) {}   // simpan untuk tampil instan di kunjungan berikutnya
-        $('tb').innerHTML = bangunTabel(d.data);
-        if(pertama){ pertama = false; pas(); } else { $('tb').style.zoom = zoom; }
-      }
-      $('online').textContent = d.online + ' online';
-      $('stat').className = '';
-      $('stat').textContent = 'Live. Diperbarui pukul '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+', otomatis tiap 15 detik.';
+  const id = ++reqId, st = $('stat');
+  fetch(API_URL + '?action=tab&name=' + encodeURIComponent(TAB))
+    .then(r => r.json())
+    .then(function(r){
+      if(!r.ok) throw new Error(r.error || 'Terjadi kesalahan di server.');
+      if(id !== reqId) return;
+      data = parse(r.data.v);
+      try { localStorage.setItem('tab:' + TAB, JSON.stringify(r.data.v)); } catch(e) {}
+      gambar();
+      st.className = '';
+      st.textContent = 'Diperbarui pukul ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ', otomatis tiap 30 detik.';
     })
     .catch(function(e){
-      if(id!==reqId) return;
-      $('online').textContent = '- online';
-      $('stat').className = 'err';
-      $('stat').textContent = (e.message==='Failed to fetch') ? 'Tidak bisa terhubung ke server. Mencoba lagi...' : e.message;
+      if(id !== reqId) return;
+      st.className = 'err';
+      st.textContent = (e.message === 'Failed to fetch') ? 'Tidak bisa terhubung ke server. Mencoba lagi...' : e.message;
     })
-    .finally(function(){ if(id===reqId) jadwal(); });
+    .finally(function(){ if(id === reqId) jadwal(); });
 }
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) muat(); });
-// Tampilkan data terakhir yang tersimpan di perangkat dulu supaya tidak layar kosong, lalu perbarui dari server
+
+// tampilkan data terakhir yang tersimpan di perangkat dulu, lalu perbarui dari server
 try {
-  const c = localStorage.getItem('tab:'+TAB);
-  if(c){ last = c; $('tb').innerHTML = bangunTabel(JSON.parse(c)); pas(); pertama = false; $('stat').textContent = 'Menampilkan data terakhir. Memuat pembaruan...'; }
-  else $('stat').textContent = 'Memuat data...';
-} catch(e) { $('stat').textContent = 'Memuat data...'; }
+  const c = localStorage.getItem('tab:' + TAB);
+  if(c){ data = parse(JSON.parse(c)); gambar(); $('stat').textContent = 'Menampilkan data terakhir. Memuat pembaruan...'; }
+} catch(e) {}
 muat();
 </script>
 </body>
