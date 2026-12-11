@@ -164,6 +164,7 @@ function muat(){
       const s = JSON.stringify(d.data);
       if(s!==last){                       // gambar ulang hanya kalau isinya berubah
         last = s;
+        try { localStorage.setItem('tab:'+TAB, s); } catch(e) {}   // simpan untuk tampil instan di kunjungan berikutnya
         $('tb').innerHTML = bangunTabel(d.data);
         if(pertama){ pertama = false; pas(); } else { $('tb').style.zoom = zoom; }
       }
@@ -180,7 +181,12 @@ function muat(){
     .finally(function(){ if(id===reqId) jadwal(); });
 }
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) muat(); });
-$('stat').textContent = 'Memuat data...';
+// Tampilkan data terakhir yang tersimpan di perangkat dulu supaya tidak layar kosong, lalu perbarui dari server
+try {
+  const c = localStorage.getItem('tab:'+TAB);
+  if(c){ last = c; $('tb').innerHTML = bangunTabel(JSON.parse(c)); pas(); pertama = false; $('stat').textContent = 'Menampilkan data terakhir. Memuat pembaruan...'; }
+  else $('stat').textContent = 'Memuat data...';
+} catch(e) { $('stat').textContent = 'Memuat data...'; }
 muat();
 </script>
 </body>

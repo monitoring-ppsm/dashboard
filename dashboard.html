@@ -159,13 +159,21 @@ function muat(diam){
   const kode = $('toko').value, st = $('stat');
   if(!kode){ $('isi').hidden = true; st.className = ''; st.textContent = 'Pilih toko dulu.'; return; }
   const id = ++reqId;
-  if(!diam){ st.className = ''; st.textContent = 'Memuat data...'; }
+  if(!diam){
+    st.className = ''; st.textContent = 'Memuat data...';
+    try {                                   // tampilkan data terakhir toko ini dulu, lalu perbarui
+      const c = localStorage.getItem('capaian:'+kode);
+      if(c){ gambar(JSON.parse(c)); st.textContent = 'Menampilkan data terakhir. Memuat pembaruan...'; }
+      else $('isi').hidden = true;
+    } catch(e) {}
+  }
   api({action:'toko', toko:kode, tanggal:hariIni()})
     .then(function(d){
       if(id !== reqId) return;
       if(!d || !Array.isArray(d.ringkas) || !Array.isArray(d.harian))
         throw new Error('Server belum mendukung capaian per toko. Pastikan Code.gs terbaru sudah di-deploy.');
       gambar(d);
+      try { localStorage.setItem('capaian:'+kode, JSON.stringify(d)); } catch(e) {}
       st.className = '';
       st.textContent = 'Diperbarui pukul ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ', otomatis tiap 30 detik.';
     })
@@ -193,17 +201,27 @@ $('toko').addEventListener('change', function(){
 });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('toko').value) muat(true); });
 
-// Muat daftar toko, lalu tampilkan toko terakhir yang dipilih (sama dengan form input laporan)
-$('stat').textContent = 'Memuat daftar toko...';
+// Daftar toko disimpan di perangkat supaya data toko bisa langsung diminta tanpa menunggu daftar dari server
+function pilihAwal(def){
+  let a = def || '';
+  try { a = localStorage.getItem('toko') || a; } catch(e) {}
+  return a;
+}
+let punyaCache = false;
+try {
+  const c = JSON.parse(localStorage.getItem('stores') || 'null');
+  if(c && Array.isArray(c.stores) && c.stores.length){ isiToko(c.stores, pilihAwal(c.defaultStore)); punyaCache = true; muat(); }
+} catch(e) {}
+if(!punyaCache) $('stat').textContent = 'Memuat daftar toko...';
 api({action:'info'})
   .then(function(i){
     if(!i || !Array.isArray(i.stores) || !i.stores.length) throw new Error('Daftar toko kosong.');
-    let awal = i.defaultStore || '';
-    try { awal = localStorage.getItem('toko') || awal; } catch(e) {}
-    isiToko(i.stores, awal);
-    muat();
+    try { localStorage.setItem('stores', JSON.stringify({stores:i.stores, defaultStore:i.defaultStore})); } catch(e) {}
+    if(punyaCache){ isiToko(i.stores, $('toko').value); }
+    else { isiToko(i.stores, pilihAwal(i.defaultStore)); muat(); }
   })
   .catch(function(e){
+    if(punyaCache) return;
     $('toko').innerHTML = '<option value="">Daftar toko gagal dimuat</option>';
     $('stat').className = 'err';
     $('stat').textContent = pesanError(e);
