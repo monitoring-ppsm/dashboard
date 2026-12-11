@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring Area</title>
+<style>
+  :root{--navy:#1b2145;--blue:#0b4a9e;--red:#d9191f;--mute:#5a6180;--paper:#f6f7fb;--line:#dfe3ec}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .top{background:#fff;border-bottom:4px solid var(--red);padding:14px 18px}
+  .top div{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .logo{width:44px;height:44px;border-radius:12px;background:var(--red);display:grid;place-items:center;flex:none}
+  .top h1{margin:0;font-size:22px;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
+  main{max-width:720px;margin:0 auto;padding:22px 18px 56px}
+  .judul{margin:4px 0 4px;font-size:18px;font-weight:700}
+  .sub{margin:0 0 20px;color:var(--mute)}
+  .menu{display:grid;gap:14px}
+  a.item{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:20px;padding:18px 20px;text-decoration:none;color:inherit}
+  a.item:hover{background:#fbfcff}
+  a.item:focus-visible{outline:3px solid #9db8e6;outline-offset:2px}
+  .ic{width:52px;height:52px;border-radius:14px;background:var(--c);display:grid;place-items:center;flex:none}
+  .nm{display:block;font-size:19px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+  .ds{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+  .pnh{margin-left:auto;font-size:26px;color:var(--c);font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><div>
+  <span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
+  <h1>Monitoring Area</h1>
+</div></div>
+
+<main>
+  <p class="judul">Pilih menu</p>
+  <p class="sub">Laporan harian dan monitoring capaian 17 toko.</p>
+  <nav class="menu" aria-label="Menu utama">
+    <a class="item" href="index.html" style="--c:#0e7c66">
+      <span class="ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
+      <span><span class="nm">Input laporan harian</span><span class="ds">Isi angka per toko dan shift, lalu kirim rekapan ke WhatsApp.</span></span>
+      <span class="pnh" aria-hidden="true">&rsaquo;</span>
+    </a>
+    <a class="item" href="tab-dashboard.html" style="--c:#0b4a9e">
+      <span class="ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
+      <span><span class="nm">Monitoring dashboard</span><span class="ds">Tab Dashboard dari spreadsheet, diperbarui otomatis tiap 15 detik.</span></span>
+      <span class="pnh" aria-hidden="true">&rsaquo;</span>
+    </a>
+  </nav>
+</main>
+</body>
+</html>
