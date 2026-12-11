@@ -90,6 +90,7 @@
 </head>
 <body>
 <main>
+  <p style="margin:0 0 6px"><a href="index.html" style="color:#0a5c4c;font-weight:700;text-decoration:none">&larr; Menu utama</a></p>
   <h1>Laporan harian</h1>
   <div class="seg" role="radiogroup" aria-label="Menu" style="margin:8px 0 16px">
     <input type="radio" name="mode" id="m1" value="input" checked><label for="m1">Input laporan</label>
@@ -467,7 +468,8 @@ function muatBelum(){
   apiGet({action:'belum', tanggal:tanggal})
     .then(function(d){
       if(id!==reqB) return;
-      const s1 = (d && d.shift1) || [], s2 = (d && d.shift2) || [];
+      if(!d || !Array.isArray(d.shift1) || !Array.isArray(d.shift2)) throw new Error('Server belum mengirim daftar belum lapor. Pastikan Code.gs terbaru sudah di-deploy.');
+      const s1 = d.shift1, s2 = d.shift2;
       kartu.className = 'belum' + (!s1.length && !s2.length ? ' ok' : '');
       isi.innerHTML = '';
       isi.appendChild(barisBelum('1', s1, tanggal));
