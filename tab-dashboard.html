@@ -30,7 +30,10 @@
   .zm button{width:42px;padding:0;background:#fff;color:var(--blue);border:1px solid var(--line)}
   .zm button.w{width:auto;padding:0 12px}
   @media (prefers-reduced-motion:no-preference){.dot{animation:p 1.8s ease-in-out infinite}@keyframes p{50%{opacity:.3}}}
-  a.alt{display:inline-block;margin-top:14px;color:var(--blue);font-weight:700;text-decoration:none}
+  .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+  .dl span{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+  .dl button{background:#fff;color:var(--blue);border:1px solid var(--blue);display:inline-flex;align-items:center;gap:8px}
+  .dl button:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -52,8 +55,12 @@
       </div>
     </div>
   </div>
+  <div class="dl" role="group" aria-label="Download dashboard">
+    <span>Download</span>
+    <button type="button" id="dx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg><b>Excel</b></button>
+    <button type="button" id="dp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg><b>PDF</b></button>
+  </div>
   <div class="wrap" id="wrap"><table id="tb"></table></div>
-  <a class="alt" href="dashboard.html">Lihat capaian per toko &rarr;</a>
 </main>
 
 <script>
@@ -188,6 +195,98 @@ try {
   else $('stat').textContent = 'Memuat data...';
 } catch(e) { $('stat').textContent = 'Memuat data...'; }
 muat();
+
+// ====== Download Excel / PDF (sesuai tabel yang sedang tampil) ======
+const CDN = {
+  xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
+  h2c:  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+const muatLib = {};
+function lib(url){
+  return muatLib[url] || (muatLib[url] = new Promise(function(ok, gagal){
+    const sc = document.createElement('script');
+    sc.src = url; sc.onload = ok;
+    sc.onerror = function(){ delete muatLib[url]; gagal(new Error('Gagal memuat pustaka download. Cek koneksi internet.')); };
+    document.head.appendChild(sc);
+  }));
+}
+function namaFile(ext){
+  const n = new Date(), p = x => String(x).padStart(2,'0');
+  return 'Dashboard_' + n.getFullYear() + '-' + p(n.getMonth()+1) + '-' + p(n.getDate()) + '_' + p(n.getHours()) + p(n.getMinutes()) + '.' + ext;
+}
+function simpan(blob, nama){
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+}
+function argb(c){
+  const m = String(c).match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/);
+  if(!m || (m[4] !== undefined && +m[4] === 0)) return null;
+  return 'FF' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function nilai(t){      // teks angka gaya Indonesia -> angka asli; selain itu tetap teks
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) return {v: parseFloat(t.replace(/\./g,'').replace(',','.')), f: /,/.test(t) ? '#,##0.00' : '#,##0'};
+  if(/^-?\d+(,\d+)?$/.test(t) && t.replace(/\D/g,'').length <= 12) return {v: parseFloat(t.replace(',','.')), f: /,/.test(t) ? '0.00' : '0'};
+  if(/^-?\d+(,\d+)?%$/.test(t)){ const d = (t.split(',')[1] || '').replace('%','').length; return {v: parseFloat(t.replace('%','').replace(',','.'))/100, f: d ? '0.' + '0'.repeat(d) + '%' : '0%'}; }
+  return null;
+}
+async function buatExcel(){
+  await lib(CDN.xlsx);
+  const tb = $('tb'), wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Dashboard');
+  tb.querySelectorAll('col').forEach(function(c, i){ ws.getColumn(i+1).width = Math.max(6, Math.round((parseFloat(c.style.minWidth) || 60) / 6.5)); });
+  const occ = [];
+  Array.from(tb.rows).forEach(function(tr, r){
+    occ[r] = occ[r] || [];
+    let c = 0;
+    Array.from(tr.cells).forEach(function(td){
+      while(occ[r][c]) c++;
+      const rs = td.rowSpan || 1, cs = td.colSpan || 1;
+      for(let i = 0; i < rs; i++){ occ[r+i] = occ[r+i] || []; for(let j = 0; j < cs; j++) occ[r+i][c+j] = 1; }
+      const cell = ws.getCell(r+1, c+1), cs_ = getComputedStyle(td);
+      const t = td.textContent.replace(/\u00a0/g, ' ').trim(), n = nilai(t);
+      if(n){ cell.value = n.v; cell.numFmt = n.f; } else cell.value = t;
+      if(rs > 1 || cs > 1) ws.mergeCells(r+1, c+1, r+rs, c+cs);
+      const bg = argb(cs_.backgroundColor), fc = argb(cs_.color);
+      if(bg) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:bg}};
+      cell.font = {name:'Calibri', size: Math.max(7, Math.round(parseFloat(cs_.fontSize) * 0.75)), bold: parseInt(cs_.fontWeight, 10) >= 600, color: {argb: fc || 'FF000000'}};
+      const ha = cs_.textAlign;
+      cell.alignment = {vertical:'middle', horizontal: (ha === 'right' || ha === 'end') ? 'right' : ha === 'center' ? 'center' : 'left', wrapText:true};
+      const b = {style:'thin', color:{argb:'FFD0D5DE'}};
+      cell.border = {top:b, left:b, bottom:b, right:b};
+      c += cs;
+    });
+  });
+  const buf = await wb.xlsx.writeBuffer();
+  simpan(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), namaFile('xlsx'));
+}
+async function buatPdf(){
+  await Promise.all([lib(CDN.h2c), lib(CDN.pdf)]);
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-99999px;top:0;background:#fff;padding:12px;';
+  const kl = $('tb').cloneNode(true);
+  kl.removeAttribute('id'); kl.style.zoom = 1;
+  box.appendChild(kl); document.body.appendChild(box);
+  try{
+    const w = box.offsetWidth, h = box.offsetHeight;
+    const cv = await html2canvas(box, {scale: Math.min(2, 4096 / w), backgroundColor:'#ffffff', useCORS:true});
+    const pdf = new window.jspdf.jsPDF({orientation: w >= h ? 'l' : 'p', unit:'px', format:[w, h], hotfixes:['px_scaling']});
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, w, h);
+    simpan(pdf.output('blob'), namaFile('pdf'));
+  } finally { box.remove(); }
+}
+function pasangDownload(id, fn){
+  const b = $(id), lb = b.querySelector('b'), awal = lb.textContent;
+  b.onclick = async function(){
+    if(!$('tb').rows.length){ $('stat').className = 'err'; $('stat').textContent = 'Data belum tampil, tunggu sebentar lalu coba lagi.'; return; }
+    $('dx').disabled = $('dp').disabled = true; lb.textContent = 'Menyiapkan...';
+    try { await fn(); }
+    catch(e){ $('stat').className = 'err'; $('stat').textContent = 'Download gagal: ' + (e.message || e); }
+    finally { $('dx').disabled = $('dp').disabled = false; lb.textContent = awal; }
+  };
+}
+pasangDownload('dx', buatExcel);
+pasangDownload('dp', buatPdf);
 </script>
 </body>
 </html>
