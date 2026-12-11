@@ -72,6 +72,34 @@ function bangunTabel(d){
     for(let i=m.r;i<m.r+m.rs;i++) for(let j=m.c;j<m.c+m.cs;j++) if(i!==m.r||j!==m.c) tutup[i+','+j] = 1;
   });
   const vis = (set,a,n)=>{let k=0;for(let i=a;i<a+n;i++) if(!set.has(i)) k++;return k||1;};
+  // Warna bersyarat: Apps Script hanya membawa warna tetap, jadi aturan merah dan gradasi dihitung di sini
+  const pn = s => { s = String(s).trim(); return /%$/.test(s) ? parseFloat(s.replace('%','').replace(',','.')) : NaN; };
+  let thr = -1;                                   // baris "Batas merah ACV | Bobot"
+  d.v.forEach((row,i)=>{ if(thr<0 && row.some(x=>/^\s*batas merah/i.test(String(x)))) thr = i; });
+  const batas = {}, tot = [];
+  if(thr>=0){
+    for(let i=0;i<thr;i++) d.v[i].forEach((x,j)=>{
+      const t = String(x).trim().toUpperCase(), m = merge[i+','+j];
+      if(t==='ACV' && m){ for(let k=0;k<m.cs;k++){ const b = pn(d.v[thr][j+k]); if(!isNaN(b)) batas[j+k] = b; } }
+      else if(t==='TOTAL') tot.push(j);
+    });
+  }
+  const grad = {};
+  tot.forEach(j=>{
+    const a = [];
+    for(let i=thr+1;i<d.v.length;i++){ if(hr.has(i)) continue; const v = pn(d.v[i][j]); if(!isNaN(v)) a.push(v); }
+    if(a.length) grad[j] = [Math.min.apply(null,a), Math.max.apply(null,a)];
+  });
+  const warnaCF = (i,j,t)=>{
+    if(thr<0 || i<=thr) return '';
+    const v = pn(t); if(isNaN(v)) return '';
+    if(batas[j]!==undefined && v<batas[j]) return 'background:#ff0000;color:#fff;font-weight:700;';
+    if(grad[j]){
+      const lo = grad[j][0], hi = grad[j][1], f = hi>lo ? (v-lo)/(hi-lo) : 1, c = (a,b)=>Math.round(a+(b-a)*f);
+      return 'background:rgb('+c(255,148)+','+c(242,196)+','+c(204,125)+');';
+    }
+    return '';
+  };
   let h = '<colgroup>';
   d.colW.forEach((w,j)=>{if(!hc.has(j)) h += '<col style="min-width:'+Math.round(w*0.8)+'px">';});
   h += '</colgroup><tbody>';
@@ -91,6 +119,7 @@ function bangunTabel(d){
       const num = t!=='' && /^[-+]?[\d.,%\s]+$/.test(t);
       const al = ha==='center' ? 'center' : ha==='right' ? 'right' : ha==='left' ? 'left' : (num ? 'right' : 'left');
       st += 'text-align:'+al+';';
+      st += warnaCF(i,j,t);
       const span = m ? ' colspan="'+vis(hc,m.c,m.cs)+'" rowspan="'+vis(hr,m.r,m.rs)+'"' : '';
       h += '<td'+span+' style="'+st+'">'+(t===''?'&nbsp;':esc(txt))+'</td>';
     });
