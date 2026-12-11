@@ -23,6 +23,11 @@
   .nm{display:block;font-size:14px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
   .ds{display:block;font-size:11.5px;line-height:1.3;color:var(--mute);margin-top:1px}
   .pnh{margin-left:auto;font-size:22px;color:var(--c);font-weight:700}
+  .info{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+  .info h2{margin:0 0 6px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+  .info ol,.info ul{margin:0;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--navy)}
+  .info li{margin:2px 0}
+  .info p{margin:8px 0 4px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -61,6 +66,21 @@
       <span class="pnh" aria-hidden="true">&rsaquo;</span>
     </a>
   </nav>
+  <section class="info" aria-label="Keterangan pengisian">
+    <h2>Keterangan pengisian</h2>
+    <ol>
+      <li>Buka <b>Input laporan harian</b>, pilih toko dan shift.</li>
+      <li>Isi angka tiap item sesuai actual hari itu. Tulis angka saja, tanpa titik atau koma.</li>
+      <li>Pastikan semua angka sudah benar, nanti otomatis masuk ke Spreadsheet Laporan Fokus.</li>
+      <li>Kalau salah isi, perbaiki angkanya lalu kirim ulang.</li>
+    </ol>
+    <p>Melihat hasil</p>
+    <ul>
+      <li><b>Pencapaian per toko</b> dan <b>Monitoring dashboard</b>: pencapaian dan penjualan, data ikut berubah setelah laporan terkirim.</li>
+      <li><b>Target PPSM</b>: pilih periode, lalu pilih toko.</li>
+      <li><b>Monitoring PL</b>: total PL tiap toko dari tanggal 1 sampai hari ini, pastikan pengisian sesuai di LAPORAN SALES.</li>
+    </ul>
+  </section>
 </main>
 </body>
 </html>
