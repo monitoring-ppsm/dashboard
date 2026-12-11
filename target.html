@@ -23,6 +23,8 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chips button{height:44px;border:1px solid var(--line);border-radius:999px;padding:0 18px;font:700 16px inherit;font-family:inherit;background:#fff;color:var(--navy);cursor:pointer}
   .chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+  select#toko{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font:700 16px inherit;font-family:inherit;background:#fff;color:var(--navy)}
+  .kosongnote{text-align:center;color:var(--mute);padding:26px 10px;background:#fff;border:1px dashed var(--line);border-radius:18px}
   .judul{text-align:center;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mute);font-size:14px;margin:22px 0 10px}
   .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px}
   .card.sum{border-color:var(--blue);background:#f3f7fd}
@@ -49,6 +51,8 @@
   <div id="stat" role="status" aria-live="polite">Memuat data...</div>
 
   <div id="pilih"></div>
+  <p class="gt">Pilih toko</p>
+  <select id="toko" aria-label="Pilih toko"></select>
 
   <div id="isi" hidden>
     <p class="judul" id="judul"></p>
@@ -68,8 +72,8 @@ const warna = n => (WARNA.find(w => n.toUpperCase().indexOf(w[0]) >= 0) || [0, '
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-let data = null, sel = '';
-try { sel = localStorage.getItem('targetPeriode') || ''; } catch(e) {}
+let data = null, sel = '', selToko = '';
+try { sel = localStorage.getItem('targetPeriode') || ''; selToko = localStorage.getItem('targetToko') || ''; } catch(e) {}
 
 function parse(v){
   const hi = v.findIndex(r => String(r[0]).trim().toUpperCase() === 'KODE');
@@ -131,14 +135,34 @@ function gambar(){
     return '<div class="it"><span class="lb" style="--c:' + warna(c) + '"><i></i>' + esc(nama) + '</span><span class="vl' + (kosong ? ' kosong' : '') + '">' + (kosong ? '&ndash;' : esc(v)) + '</span></div>';
   };
   $('judul').textContent = 'Periode ' + sel.replace('-', '\u2013') + ' Desember';
-  $('ringkas').innerHTML = d.total
-    ? '<div class="card sum"><div class="nm">Total semua toko</div>' + items.map(c => baris(c.item, d.total[c.j], c.item)).join('') + '</div>'
-    : '';
-  $('daftar').innerHTML = d.toko.map(t =>
-    '<div class="card"><div class="nm"><span>' + esc(t.nama.replace(/\s*\[.*\]\s*$/, '').replace(/\/F$/, '')) + '</span><small>' + esc(t.kode) + '</small></div>' +
-    items.map(c => baris(c.item, t.row[c.j], c.item)).join('') + '</div>').join('');
+  const namaToko = t => t.nama.replace(/\s*\[.*\]\s*$/, '').replace(/\/F$/, '');
+  if(selToko && selToko !== 'TOTAL' && !d.toko.some(t => t.kode === selToko)) selToko = '';
+  if(selToko === 'TOTAL' && !d.total) selToko = '';
+  const tk = $('toko');
+  tk.innerHTML = '<option value="">Pilih toko...</option>' +
+    (d.total ? '<option value="TOTAL">Total semua toko</option>' : '') +
+    d.toko.map(t => '<option value="' + esc(t.kode) + '">' + esc(namaToko(t)) + ' (' + esc(t.kode) + ')</option>').join('');
+  tk.value = selToko;
+
+  $('judul').textContent = 'Periode ' + sel.replace('-', '\u2013') + ' Desember';
+  $('ringkas').innerHTML = '';
+  if(!selToko){
+    $('daftar').innerHTML = '<div class="kosongnote">Pilih toko di atas untuk melihat targetnya.</div>';
+  } else if(selToko === 'TOTAL'){
+    $('daftar').innerHTML = '<div class="card sum"><div class="nm">Total semua toko</div>' + items.map(c => baris(c.item, d.total[c.j], c.item)).join('') + '</div>';
+  } else {
+    const t = d.toko.find(x => x.kode === selToko);
+    $('daftar').innerHTML = '<div class="card"><div class="nm"><span>' + esc(namaToko(t)) + '</span><small>' + esc(t.kode) + '</small></div>' +
+      items.map(c => baris(c.item, t.row[c.j], c.item)).join('') + '</div>';
+  }
   $('isi').hidden = false;
 }
+
+$('toko').onchange = function(){
+  selToko = this.value;
+  try { localStorage.setItem('targetToko', selToko); } catch(e) {}
+  gambar();
+};
 
 let timer = null, reqId = 0;
 function jadwal(){ clearTimeout(timer); timer = setTimeout(function(){ if(document.hidden) jadwal(); else muat(); }, POLL); }
