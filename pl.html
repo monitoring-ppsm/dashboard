@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monitoring PL</title>
 <style>
-  :root{--navy:#1b2145;--blue:#0b4a9e;--red:#d9191f;--mute:#5a6180;--paper:#f6f7fb;--line:#dfe3ec;--pl:#7b3fb5}
+  :root{--navy:#1b2145;--blue:#0b4a9e;--red:#d9191f;--mute:#5a6180;--paper:#f6f7fb;--line:#c9ced8}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
   .top{background:#fff;border-bottom:4px solid var(--red);padding:14px 18px}
@@ -15,27 +15,18 @@
   main{max-width:900px;margin:0 auto;padding:16px 18px 56px}
   a.back{display:inline-block;color:var(--blue);font-weight:700;letter-spacing:.04em;text-decoration:none;text-transform:uppercase;font-size:14px;padding:6px 0}
   a.back:hover{text-decoration:underline}
-  a:focus-visible,button:focus-visible{outline:3px solid #9db8e6;outline-offset:2px}
-  h2{margin:22px 0 4px;font-size:18px}
-  .sub{margin:0 0 10px;color:var(--mute);font-size:14px}
-  #stat{min-height:20px;margin:6px 0 0;font-size:13px;color:var(--mute)}
-  #stat.err{color:var(--red)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
-  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
-  .chip.pl{border-color:var(--pl);color:var(--pl)}
-  .tw{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;max-height:70vh}
-  table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-  th,td{padding:8px 12px;border-bottom:1px solid #e9ecf3;text-align:right;white-space:nowrap}
-  thead th{position:sticky;top:0;z-index:2;background:#efe8f7;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-  tbody th,tfoot th,thead th:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:600}
-  thead th:first-child{z-index:3;background:#efe8f7}
-  tfoot td,tfoot th{font-weight:800;background:#f3f5fa}
-  tr.today td,tr.today th{background:#fff8e1}
-  .neg{color:var(--red);font-weight:700}
-  .pos{color:#0a7a4f;font-weight:700}
-  .nol{color:#a3a9bf}
-  .no{color:var(--mute);width:36px;text-align:center}
-  .cat{margin:12px 0 0;font-size:13px;color:var(--mute)}
+  h2{margin:6px 0 2px;font-size:20px}
+  .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+  #stat{font-size:13px;color:var(--mute);margin:0 0 10px;min-height:20px} #stat.err{color:var(--red)} #stat.demo{color:#9a5b00}
+  .wrap{overflow-x:auto;background:#fff;border:1px solid var(--line)}
+  table{border-collapse:collapse;width:100%;min-width:640px}
+  th,td{border:1px solid var(--line);padding:6px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{color:#fff;font-size:16px;text-align:center;cursor:pointer;user-select:none}
+  th.k,th.n{background:#1f4e8c} th.s{background:#3b5b2a} th.p{background:#c00000} th.c{background:#2f9a3f}
+  td.k{text-align:center} td.s{text-align:right} td.p{text-align:right;color:#c00000} td.c{text-align:center}
+  td.ok{background:#c6efce} td.bad{background:#ffc7ce}
+  th:focus-visible,a:focus-visible{outline:3px solid #9db8e6;outline-offset:2px}
+  .legend{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -46,114 +37,80 @@
 
 <main>
   <a class="back" href="index.html">&larr; Kembali ke menu</a>
-  <h2 style="margin-top:6px">Monitoring PL</h2>
-  <div id="stat" role="status" aria-live="polite">Memuat data...</div>
-
-  <div id="isi" hidden>
-    <div class="chips" id="chips"></div>
-    <p class="sub" id="sub"></p>
-    <div class="tw"><table>
-      <thead><tr><th scope="col">Toko</th><th scope="col">Total PL</th><th scope="col">Hari ini</th></tr></thead>
-      <tbody id="tbd"></tbody>
-      <tfoot id="tft"></tfoot>
-    </table></div>
-
-    <h2>Detail per tanggal</h2>
-    <p class="sub">PL tiap toko per hari, dari kolom AB di tab SALES,PL,VOUCHER.</p>
-    <div class="tw"><table>
-      <thead id="dhd"></thead>
-      <tbody id="dbd"></tbody>
-    </table></div>
-    <p class="cat">Angka seperti di sheet: minus (merah) = PL, plus = kelebihan. Urutan toko dari PL terbesar. Total dijumlahkan dari tanggal 1 sampai hari ini.</p>
-  </div>
+  <h2>Monitoring PL</h2>
+  <p class="sub" id="sub">Total PL tiap toko dari tanggal 1 sampai hari berjalan, diurutkan dari persentase tertinggi.</p>
+  <div id="stat" role="status"></div>
+  <div class="wrap"><table id="tb"></table></div>
+  <p class="legend" id="legend"></p>
 </main>
 
 <script>
-// Alamat Apps Script (sama dengan halaman lain)
-const API_URL = 'https://script.google.com/macros/s/AKfycbwxz6zRVoCOB4RTRRk6QKqrthhsrBRYWWOukuKFnv275qOVFY96Khrla79yAQo-bHQJcQ/exec';
-const POLL = 30000;   // muat ulang otomatis tiap 30 detik
-const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+// ====== GANTI dengan URL web app Apps Script (berakhiran /exec), sama seperti di index.html ======
+const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_/exec';
+
+// Data contoh (dari screenshot) dipakai hanya selama API_URL belum diisi.
+const CONTOH = [
+  ['BD11','SADANANYA BARU/F [SDYB]',242834318,-1192878,true],['B516','AHMAD DAHLAN/F [GYM]',460615136,-1303172,false],
+  ['I961','PASIRANGIN/F [PSGI]',384135578,-716907,false],['BE51','KAPTEN MUROD IDRUS/F [KNMI]',268467506,-471314,true],
+  ['B726','RE MARTADINATA CMS [RMTD]',117958736,-202137,true],['BD64','SUKADANA/F [SKAD]',314764935,-507050,false],
+  ['B478','KERTASARI/F [KTRI]',403554394,-599196,false],['BD03','SUDIRMAN 102 [S102]',240532361,-353056,true],
+  ['BG53','CIMANGGU CIAMIS [CUCI]',304280607,-442789,true],['BE69','KANTOR POS CIAMIS [KCMS]',388698070,-553271,true],
+  ['BG41','JUANDA 83 CIAMIS [JD83]',178210571,-253339,true],['B667','PULOMAJU CIAMIS/F [PMJU]',343352718,-454758,false],
+  ['BG40','OTISTA 50 CIAMIS [OT50]',185969014,-218404,true],['BC25','BAREGBEG [BRGG]',445303006,-488405,true],
+  ['I891','CIBIRU SADANANYA/F [CBSA]',339707853,-356803,true],['BC80','CIPAKU CIAMIS/F [CPCS]',292665898,-242981,true],
+  ['B660','BOLENGLANG [BEG]',610811002,-505370,true]
+].map(r=>({kode:r[0],nama:r[1],sales:r[2],pl:r[3]}));
+const NAMA = {}; CONTOH.forEach(r=>{NAMA[r.kode]=r.nama;});   // nama lengkap toko
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const nf = new Intl.NumberFormat('id-ID');
-const hariIni = () => new Date().toLocaleDateString('sv-SE');   // YYYY-MM-DD
+const n0 = n => Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0});
+const rp = n => n < 0 ? '('+n0(n)+')' : n0(n);
+const persen = r => r.sales ? r.pl / r.sales * 100 : 0;
+// Merah: -0,16% atau lebih buruk. Hijau: -0,15% atau lebih baik.
+const BATAS_MERAH = -0.16;
+function status(r){ return Number(persen(r).toFixed(2)) > BATAS_MERAH; }   // true = hijau
 
-function sel(v){
-  const r = Math.round(v);
-  if(!r) return '<td class="nol">&ndash;</td>';
-  return '<td class="' + (r < 0 ? 'neg' : 'pos') + '">' + nf.format(r) + '</td>';
+let rows = [], sortKey = 'c', sortDir = -1;   // default: persentase tertinggi di atas
+const KEYS = {k:r=>r.kode, n:r=>r.nama, s:r=>r.sales, p:r=>r.pl, c:persen};
+
+function gambar(){
+  const f = KEYS[sortKey];
+  const data = rows.slice().sort((a,b)=>{const x=f(a),y=f(b);return sortDir*(typeof x==='string'?x.localeCompare(y):x-y);});
+  const head = [['k','Kode'],['n','Nama Store'],['s','Exclude E Voucher'],['p','Total PL'],['c','% Of Sales']];
+  $('tb').innerHTML = '<thead><tr>'+head.map(h=>'<th class="'+h[0]+'" tabindex="0" data-k="'+h[0]+'"'+(sortKey===h[0]?' aria-sort="'+(sortDir>0?'ascending':'descending')+'"':'')+'>'+h[1]+(sortKey===h[0]?(sortDir>0?' \u2191':' \u2193'):'')+'</th>').join('')+'</tr></thead><tbody>'
+    + data.map(r=>{
+      const st = status(r);
+      return '<tr><td class="k">'+esc(r.kode)+'</td><td>'+esc(r.nama)+'</td><td class="s">'+n0(r.sales)+'</td><td class="p">'+rp(r.pl)+'</td>'
+        +'<td class="c '+(st===null?'':st?'ok':'bad')+'">'+persen(r).toFixed(2)+'%</td></tr>';
+    }).join('')+'</tbody>';
+  document.querySelectorAll('#tb th').forEach(th=>{
+    const ganti=()=>{const k=th.dataset.k; if(sortKey===k) sortDir=-sortDir; else {sortKey=k; sortDir=1;} gambar();};
+    th.onclick=ganti; th.onkeydown=e=>{if(e.key==='Enter')ganti();};
+  });
+  $('legend').textContent = 'Merah: -0,16% atau lebih buruk. Hijau: -0,15% atau lebih baik. Ketuk judul kolom untuk mengurutkan.';
 }
-function pesanError(e){
-  return (e && e.message === 'Failed to fetch') ? 'Tidak bisa terhubung ke server. Cek koneksi internet.' : ((e && e.message) || String(e));
-}
-function api(params){
-  return fetch(API_URL + '?' + new URLSearchParams(params).toString())
-    .then(r => r.text())
-    .then(function(t){
-      let d;
-      try { d = JSON.parse(t); }
-      catch(x){ throw new Error('Server tidak mengirim data. Pastikan Code.gs terbaru sudah di-deploy dan aksesnya "Siapa saja".'); }
-      if(!d.ok) throw new Error(d.error || 'Terjadi kesalahan di server.');
-      return d.data;
-    });
-}
-
-function gambar(d){
-  const tg = d.tanggal.split('-').map(Number);
-  const urut = d.toko.slice().sort((a, b) => a.total - b.total);   // PL terbesar (paling minus) di atas
-  $('chips').innerHTML =
-    '<span class="chip">Tgl 1 &ndash; ' + d.hari + ' ' + BLN[tg[1]-1] + ' ' + tg[0] + '</span>' +
-    '<span class="chip pl">Total PL ' + nf.format(Math.round(d.total)) + '</span>';
-  $('sub').textContent = 'PL kumulatif per toko, tanggal 1 sampai ' + d.hari + '.';
-
-  $('tbd').innerHTML = urut.map(function(t){
-    return '<tr><th scope="row">' + esc(t.nama) + ' <span class="nol">' + esc(t.kode) + '</span></th>' +
-      sel(t.total) + sel(t.harian[d.hari - 1] || 0) + '</tr>';
-  }).join('');
-  $('tft').innerHTML = '<tr><th scope="row">Total semua toko</th>' + sel(d.total) + sel(d.harianTotal[d.hari - 1] || 0) + '</tr>';
-
-  $('dhd').innerHTML = '<tr><th scope="col">Tgl</th>' +
-    urut.map(t => '<th scope="col" title="' + esc(t.nama) + '">' + esc(t.kode) + '</th>').join('') +
-    '<th scope="col">Total</th></tr>';
-  let h = '';
-  for(let i = 0; i < d.hari; i++){
-    h += '<tr' + (i + 1 === d.hari ? ' class="today"' : '') + '><th scope="row">' + (i + 1) + ' ' + BLN[tg[1]-1] + '</th>' +
-      urut.map(t => sel(t.harian[i] || 0)).join('') + sel(d.harianTotal[i] || 0) + '</tr>';
-  }
-  $('dbd').innerHTML = h;
-  $('isi').hidden = false;
-}
-
-let timer = null, reqId = 0;
-function jadwal(){ clearTimeout(timer); timer = setTimeout(function(){ if(document.hidden) jadwal(); else muat(); }, POLL); }
 
 function muat(){
-  clearTimeout(timer);
-  const id = ++reqId, st = $('stat');
-  api({action:'pl', tanggal:hariIni()})
-    .then(function(d){
-      if(id !== reqId) return;
-      if(!d || !Array.isArray(d.toko)) throw new Error('Server belum mendukung Monitoring PL. Pastikan Code.gs terbaru sudah di-deploy.');
-      gambar(d);
-      try { localStorage.setItem('pl', JSON.stringify(d)); } catch(e) {}
-      st.className = '';
-      st.textContent = 'Diperbarui pukul ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ', otomatis tiap 30 detik.';
-    })
-    .catch(function(e){
-      if(id !== reqId) return;
-      st.className = 'err';
-      st.textContent = pesanError(e);
-    })
-    .finally(function(){ if(id === reqId) jadwal(); });
+  if(API_URL.indexOf('GANTI')===0){
+    rows = CONTOH; $('stat').className='demo'; $('stat').textContent='Data contoh. Isi API_URL di file ini supaya tampil data asli dari spreadsheet.'; gambar(); return;
+  }
+  $('stat').textContent = 'Memuat data...';
+  fetch(API_URL+'?action=pl').then(r=>r.json()).then(function(d){
+    if(!d.ok) throw new Error(d.error||'Terjadi kesalahan di server.');
+    rows = d.data.rows.map(r=>({kode:r.kode, nama:NAMA[r.kode]||r.nama, sales:r.sales, pl:r.pl}));
+    const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    $('sub').textContent = 'Total PL dan penjualan (Exclude E Voucher) tanggal 1 sampai '+d.data.sampai+' '+BLN[d.data.bulan-1]+' '+d.data.tahun+', diurutkan dari persentase tertinggi.';
+    gambar();
+    $('stat').className='';
+    $('stat').textContent = 'Diperbarui pukul '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'. '+rows.length+' toko.';
+  }).catch(function(e){
+    $('stat').className='err';
+    $('stat').textContent = e.message==='Failed to fetch' ? 'Tidak bisa terhubung ke server. Cek koneksi internet.' : e.message;
+  });
 }
-document.addEventListener('visibilitychange', function(){ if(!document.hidden) muat(); });
-
-// tampilkan data terakhir yang tersimpan di perangkat dulu, lalu perbarui dari server
-try {
-  const c = localStorage.getItem('pl');
-  if(c){ gambar(JSON.parse(c)); $('stat').textContent = 'Menampilkan data terakhir. Memuat pembaruan...'; }
-} catch(e) {}
 muat();
+setInterval(function(){if(!document.hidden && API_URL.indexOf('GANTI')!==0) muat();}, 60000);
 </script>
 </body>
 </html>
