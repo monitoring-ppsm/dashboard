@@ -1,7 +1,7 @@
 const CACHE = "monitoring-v1";
 const FILES = [
   "./", "./index.html", "./input.html", "./dashboard.html", "./tab-dashboard.html",
-  "./target.html", "./pl.html", "./tracker.html", "./manifest-monitoring.json", "./monitoring-192.png", "./monitoring-512.png"
+  "./target.html", "./pl.html", "./tracker.html", "./sales.html", "./manifest-monitoring.json", "./monitoring-192.png", "./monitoring-512.png"
 ];
 
 self.addEventListener("install", e => {
