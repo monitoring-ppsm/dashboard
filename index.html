@@ -65,8 +65,20 @@
   .info summary::after{content:"+";font-size:1.2rem;color:var(--biru);font-weight:700}
   .info details[open] summary::after{content:"\2212"}
   .info details > *:not(summary){margin-top:6px}
-  .info .cat{font-size:.78rem;color:var(--abu);margin:6px 0 0}
+  .info .cat{font-size:.82rem;color:var(--abu);margin:6px 0 4px;text-transform:none;letter-spacing:0;font-weight:400;line-height:1.5}
   .info p{margin:10px 0 4px;font-size:.76rem;font-weight:700;color:var(--abu);text-transform:uppercase;letter-spacing:.04em}
+  .tile .gbm{position:absolute;top:7px;right:8px;font-size:.85rem;line-height:1}
+  .overlay{position:fixed;inset:0;background:rgba(20,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .overlay[hidden]{display:none}
+  .kotak{background:#fff;border:2.5px solid var(--tinta);border-radius:18px;box-shadow:4px 5px 0 var(--tinta);width:100%;max-width:340px;padding:18px}
+  .kotak h2{margin:0 0 4px;font-size:1.1rem}
+  .kotak p{margin:0 0 12px;font-size:.88rem;color:var(--abu)}
+  .kotak input{width:100%;padding:13px;font-size:1.4rem;letter-spacing:.5em;text-align:center;border:2px solid var(--tinta);border-radius:12px;font-family:inherit}
+  .kotak input:focus{outline:3px solid #ffc2cd}
+  .kotak .salah{color:var(--merah);font-weight:700;font-size:.85rem;min-height:1.2em;margin:8px 0 0;text-align:center}
+  .kotak .aksi{display:flex;gap:10px;margin-top:10px}
+  .kotak button{flex:1;padding:12px;border:2px solid var(--tinta);border-radius:12px;font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer;background:#e8eaf0;color:var(--tinta)}
+  .kotak button.utama{background:var(--merah);color:#fff}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
   #toast.tampil{opacity:1}
 </style>
@@ -90,6 +102,20 @@
     <h2>Keterangan pengisian</h2>
 
     <details open>
+      <summary>Laporan Sales</summary>
+      <p class="cat">Ada tiga tab: <b>Laporan Harian</b>, <b>Shift 1</b>, dan <b>Shift 3</b>.</p>
+      <ol>
+        <li>Buka <b>Laporan Sales</b>, lalu pilih tab <b>Laporan Harian</b>.</li>
+        <li>Pilih <b>tanggal</b> di kalender. Daftar di bawahnya menunjukkan toko mana yang sudah dan belum lapor. Tekan toko yang mau diisi.</li>
+        <li>Ambil <b>foto laporan</b> lewat Kamera langsung atau Galeri (Kamera bawaan HP sebagai cadangan). Angka terbaca otomatis dari foto, dan kalau hasilnya kurang pas, tekan <b>Baca ulang foto</b>.</li>
+        <li><b>Cek angka</b> (SPD, STD, APC, %GM, OOS, PL). Perbaiki langsung kalau ada yang salah baca. Tulis angka saja, tanpa titik atau koma yang tidak perlu.</li>
+        <li>Tekan <b>Kirim ke spreadsheet</b>. Kalau toko itu sudah terisi, muncul peringatan, dan tombol harus ditekan sekali lagi untuk menimpa.</li>
+        <li>Kalau semua toko sudah lapor, pakai bagian <b>Rekap</b> di bawah (urut ACV%) untuk <b>Kirim via WhatsApp</b> atau <b>Salin teks</b>.</li>
+      </ol>
+      <p class="cat"><b>Shift 1 dan Shift 3:</b> pilih tab-nya, tekan toko di daftar, isi <b>SPD</b> dan <b>STD</b>, lalu tekan <b>Simpan ke tab SHIFT 3 &amp; 1</b>.</p>
+    </details>
+
+    <details>
       <summary>Laporan Fokus</summary>
       <ol>
         <li>Buka <b>Laporan Fokus</b>, pilih toko dan shift.</li>
@@ -130,6 +156,19 @@
   </section>
 </main>
 
+<div class="overlay" id="modalPin" hidden>
+  <div class="kotak" role="dialog" aria-modal="true" aria-labelledby="judulPin">
+    <h2 id="judulPin">🔒 Masukkan PIN</h2>
+    <p id="ketPin">Menu ini dikunci.</p>
+    <input id="inPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN">
+    <div class="salah" id="salahPin" role="alert"></div>
+    <div class="aksi">
+      <button type="button" id="btnBatalPin">Batal</button>
+      <button type="button" class="utama" id="btnBukaPin">Buka</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -153,7 +192,7 @@ const MENU = [
   { nama:"Tracking Expired",    ket:"Pantau barang rawan expired dan RH",
     link:"tracker.html", ikon:"exp" },
   { nama:"Arsip File",          ket:"Kumpulan file kerja PDF, Excel, PPTX",
-    link:"https://nafsey.github.io/arsip-file-kerja", ikon:"arsip" },
+    link:"https://nafsey.github.io/arsip-file-kerja", ikon:"arsip", pin:true },
   { nama:"New Featured",        ket:"Fitur baru segera hadir",
     link:"", ikon:"baru", kunci:true }
 ];
@@ -200,6 +239,41 @@ const GEMBOK = `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width=
     <path d="M20 28v-7a12 12 0 0124 0v7"/><rect x="12" y="28" width="40" height="28" rx="6" fill="#f4b400"/>
     <circle cx="32" cy="41" r="4" fill="${T}"/><path d="M32 44v6"/></svg>`;
 
+/* ====== PIN UNTUK MENU TERKUNCI ======
+   Yang disimpan di sini hanya sidik jari (SHA-256) dari PIN, bukan PIN-nya.
+   Catatan: ini pengaman ringan di sisi HP, bukan pengaman penuh. */
+const PIN_HASH = "0de7d918ab301623397ba46420b652b20718c213363fe6ad469e82f3589107b6";
+const KUNCI_SESI = "pin_ok";
+async function sha256(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,"0")).join("");
+}
+function sudahBuka(){ try{ return sessionStorage.getItem(KUNCI_SESI) === "1"; }catch(e){ return false; } }
+let tujuanPin = null;
+function mintaPin(m){
+  tujuanPin = m;
+  $("ketPin").textContent = m.nama + " dikunci. Masukkan PIN untuk membuka.";
+  $("inPin").value = ""; $("salahPin").textContent = "";
+  $("modalPin").hidden = false;
+  setTimeout(() => $("inPin").focus(), 50);
+}
+function tutupPin(){ $("modalPin").hidden = true; tujuanPin = null; }
+async function cekPin(){
+  const v = $("inPin").value.trim();
+  if (!v){ $("salahPin").textContent = "Isi PIN dulu"; return; }
+  let ok = false;
+  try{ ok = (await sha256(v)) === PIN_HASH; }catch(e){ $("salahPin").textContent = "Browser tidak mendukung"; return; }
+  if (!ok){ $("salahPin").textContent = "PIN salah"; $("inPin").value = ""; $("inPin").focus(); return; }
+  try{ sessionStorage.setItem(KUNCI_SESI, "1"); }catch(e){}
+  const tujuan = tujuanPin; tutupPin();
+  if (tujuan && tujuan.link) location.href = tujuan.link;
+}
+const $ = id => document.getElementById(id);
+document.getElementById("btnBukaPin").onclick = cekPin;
+document.getElementById("btnBatalPin").onclick = tutupPin;
+document.getElementById("inPin").addEventListener("keydown", e => { if (e.key === "Enter") cekPin(); if (e.key === "Escape") tutupPin(); });
+document.getElementById("modalPin").addEventListener("click", e => { if (e.target === e.currentTarget) tutupPin(); });
+
 /* ====== BUAT KOTAK MENU ====== */
 const wadah = document.getElementById("menu");
 MENU.forEach(m => {
@@ -213,6 +287,10 @@ MENU.forEach(m => {
     a.classList.add("kunci");
     a.setAttribute("aria-disabled","true");
     a.insertAdjacentHTML("beforeend", '<div class="gembok">' + GEMBOK + '<em>Dalam pembuatan</em></div>');
+  }
+  if (m.pin){
+    a.insertAdjacentHTML("beforeend", '<span class="gbm" aria-hidden="true">🔒</span>');
+    a.addEventListener("click", e => { if (!sudahBuka()){ e.preventDefault(); mintaPin(m); } });
   }
   if (!m.link){
     a.addEventListener("click", e => {
