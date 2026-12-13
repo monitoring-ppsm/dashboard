@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arsip File Kerja</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f4f1;
+    --surface: #ffffff;
+    --ink: #1c2b27;
+    --muted: #5d6d68;
+    --line: #d9dfdb;
+    --btn: #1c2b27;
+    --btn-ink: #ffffff;
+    --c-pdf: #b8392f;
+    --c-excel: #1f7a4d;
+    --c-pptx: #c2631a;
+    --c-word: #2b5fb4;
+    --c-file: #6b4fa3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141b19;
+      --surface: #1c2623;
+      --ink: #e8eeeb;
+      --muted: #97a7a1;
+      --line: #2f3d39;
+      --btn: #e8eeeb;
+      --btn-ink: #141b19;
+      --c-pdf: #e0675c;
+      --c-excel: #4fb583;
+      --c-pptx: #e8924a;
+      --c-word: #6b9be8;
+      --c-file: #a58ad9;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .kembali {
+    display: block; background: #1b2145; color: #fff; text-decoration: none; font-weight: 700;
+    padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); font-size: 15px;
+  }
+  .kembali:active { opacity: .8; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 20px 64px; }
+  header { margin-bottom: 28px; }
+  h1 {
+    margin: 0 0 8px;
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 6vw, 2.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  header p { margin: 0; max-width: 52ch; color: var(--muted); font-size: 1.05rem; }
+
+  .search { margin-bottom: 24px; }
+  .search input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  details {
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  details[hidden] { display: none; }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 6px; }
+  summary h2 { flex: 1; margin: 0; font-size: 1.2rem; font-weight: 700; }
+  .count { color: var(--muted); font-size: 0.9rem; }
+  summary::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+    margin: 0 4px 3px 4px;
+  }
+  details[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+  details[open] > summary { border-bottom: 1px solid var(--line); }
+
+  ul { list-style: none; margin: 0; padding: 0 16px; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  li:last-child { border-bottom: 0; }
+  li[hidden] { display: none; }
+  .ext {
+    flex: none;
+    min-width: 46px;
+    padding: 6px 4px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: lowercase;
+  }
+  .name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+  .btn {
+    flex: none;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--btn);
+    color: var(--btn-ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .size { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+  .empty { padding: 16px; color: var(--muted); }
+  #status { padding: 12px 4px; color: var(--muted); }
+  #nomatch { display: none; padding: 20px 4px; color: var(--muted); }
+  footer { margin-top: 28px; color: var(--muted); font-size: 0.85rem; }
+  @media (max-width: 420px) {
+    li { flex-wrap: wrap; }
+    .name { flex-basis: calc(100% - 60px); }
+    .btn { margin-left: 60px; }
+  }
+
+  /* Kunci PIN */
+  .pinbox { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pinbox[hidden] { display: none; }
+  .pinkartu { width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .pinkartu h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .pinkartu p { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+  .pinkartu input { width: 100%; padding: 13px; font-size: 1.4rem; letter-spacing: .5em; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-family: inherit; }
+  .pinkartu input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .pinsalah { min-height: 1.3em; margin: 8px 0 0; color: var(--c-pdf); font-weight: 700; font-size: .88rem; text-align: center; }
+  .pinaksi { display: flex; gap: 10px; margin-top: 10px; }
+  .pinaksi button { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .pinaksi button.utama { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+</style>
+</head>
+<body>
+<a class="kembali" href="./">← Menu Utama</a>
+
+<main id="isi" hidden>
+  <header>
+    <h1>Arsip File Kerja</h1>
+    <p>Kumpulan file kerja yang bisa diunduh langsung. Buka kategori, lalu tekan Unduh.</p>
+  </header>
+
+  <div class="search">
+    <input id="cari" type="search" placeholder="Cari nama file" aria-label="Cari nama file" autocomplete="off">
+  </div>
+
+  <p id="status">Memuat daftar file...</p>
+  <div id="daftar"></div>
+
+  <p id="nomatch">Tidak ada file yang cocok. Coba kata kunci lain.</p>
+
+  <footer>Terakhir diperbarui lewat GitHub.</footer>
+</main>
+
+<div class="pinbox" id="pinbox" hidden>
+  <div class="pinkartu" role="dialog" aria-modal="true" aria-labelledby="pinJudul">
+    <h2 id="pinJudul">🔒 Arsip File dikunci</h2>
+    <p>Masukkan PIN untuk membuka.</p>
+    <input id="inPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN">
+    <div class="pinsalah" id="pinSalah" role="alert"></div>
+    <div class="pinaksi">
+      <button type="button" id="pinBatal">Kembali</button>
+      <button type="button" class="utama" id="pinBuka">Buka</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* PENGATURAN
+     REPO     : nama akun GitHub / nama repo tempat file kerja disimpan
+     CABANG   : nama branch utama
+     BASE     : alamat web repo arsip (daftar file dan file diambil dari sini)
+     KATEGORI : id = nama folder di GitHub (huruf kecil), judul = tulisan di web,
+                warna = nama warna di CSS (--c-<warna>)
+     Daftar file diambil otomatis. Tidak perlu edit file ini setiap ada
+     file baru, cukup unggah file ke folder yang sesuai di repo arsip-file-kerja.
+  */
+  var REPO = "nafsey/arsip-file-kerja";
+  var CABANG = "main";
+  var BASE = "https://nafsey.github.io/arsip-file-kerja/";
+  var KATEGORI = [
+    { id: "pdf",   judul: "File PDF",     warna: "pdf" },
+    { id: "excel", judul: "File Excel",   warna: "excel" },
+    { id: "pptx",  judul: "File PPTX",    warna: "pptx" },
+    { id: "word",  judul: "File Word",    warna: "word" },
+    { id: "file",  judul: "File Lainnya", warna: "file" }
+  ];
+
+  /* ====== PIN ======
+     Yang disimpan hanya sidik jari (SHA-256) dari PIN. Ini pengaman ringan di sisi HP. */
+  var PIN_HASH = "0de7d918ab301623397ba46420b652b20718c213363fe6ad469e82f3589107b6";
+  var KUNCI_SESI = "pin_ok";
+  function el(id) { return document.getElementById(id); }
+  function sha256(t) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    });
+  }
+  function sudahBuka() { try { return sessionStorage.getItem(KUNCI_SESI) === "1"; } catch (e) { return false; } }
+  function bukaHalaman() {
+    el("pinbox").hidden = true;
+    el("isi").hidden = false;
+    muat();
+  }
+  function cekPin() {
+    var v = el("inPin").value.trim();
+    if (!v) { el("pinSalah").textContent = "Isi PIN dulu"; return; }
+    sha256(v).then(function (h) {
+      if (h !== PIN_HASH) {
+        el("pinSalah").textContent = "PIN salah";
+        el("inPin").value = ""; el("inPin").focus();
+        return;
+      }
+      try { sessionStorage.setItem(KUNCI_SESI, "1"); } catch (e) {}
+      bukaHalaman();
+    }).catch(function () { el("pinSalah").textContent = "Browser tidak mendukung"; });
+  }
+  el("pinBuka").onclick = cekPin;
+  el("pinBatal").onclick = function () { location.href = "./"; };
+  el("inPin").addEventListener("keydown", function (e) { if (e.key === "Enter") cekPin(); });
+
+  /* ====== DAFTAR FILE ====== */
+  var daftar = el("daftar");
+  var statusEl = el("status");
+  var input = el("cari");
+  var nomatch = el("nomatch");
+  var groups = [];
+  var CACHE_KEY = "arsip-file-kerja-v1";
+  var CACHE_MS = 2 * 60 * 1000;
+
+  function ukuran(b) {
+    if (b >= 1048576) return (b / 1048576).toFixed(1).replace(".", ",") + " MB";
+    if (b >= 1024) return Math.round(b / 1024) + " KB";
+    return b + " B";
+  }
+
+  function bacaCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if (c && Date.now() - c.t < CACHE_MS) return c.data;
+    } catch (e) {}
+    return null;
+  }
+
+  function simpanCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
+  }
+
+  function dariFilesJson() {
+    return fetch(BASE + "files.json?v=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("files.json " + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (!Array.isArray(data)) throw new Error("files.json tidak valid");
+      return data;
+    });
+  }
+
+  function dariGithub() {
+    var cache = bacaCache();
+    if (cache) return Promise.resolve(cache);
+    var url = "https://api.github.com/repos/" + REPO + "/git/trees/" + CABANG + "?recursive=1";
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("GitHub " + r.status);
+      return r.json();
+    }).then(function (j) {
+      var out = (j.tree || []).filter(function (n) {
+        return n.type === "blob" && n.path.indexOf("/") !== -1 && n.path.slice(-8) !== ".gitkeep";
+      }).map(function (n) { return { path: n.path, size: n.size || 0 }; });
+      simpanCache(out);
+      return out;
+    });
+  }
+
+  function ambilDaftar() {
+    return dariFilesJson().catch(dariGithub);
+  }
+
+  /* Unduh di dalam aplikasi: ambil file lalu simpan, tanpa membuka jendela browser */
+  function unduh(tombol, path, namaFile) {
+    var teksAwal = tombol.textContent;
+    tombol.disabled = true;
+    tombol.textContent = "Mengunduh...";
+    fetch(BASE + encodeURI(path)).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.blob();
+    }).then(function (blob) {
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = u;
+      a.download = namaFile;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+      tombol.textContent = "Selesai";
+      setTimeout(function () { tombol.textContent = teksAwal; tombol.disabled = false; }, 1800);
+    }).catch(function () {
+      /* cadangan: buka langsung kalau cara di atas gagal */
+      tombol.textContent = teksAwal;
+      tombol.disabled = false;
+      window.open(BASE + encodeURI(path), "_blank");
+    });
+  }
+
+  function gambar(files) {
+    daftar.innerHTML = "";
+    groups = [];
+
+    KATEGORI.forEach(function (kat) {
+      var items = files.filter(function (f) {
+        return f.path.split("/")[0].toLowerCase() === kat.id;
+      }).sort(function (a, b) {
+        return a.path.localeCompare(b.path, "id", { numeric: true, sensitivity: "base" });
+      });
+      var rows = [];
+
+      var details = document.createElement("details");
+      details.style.setProperty("--accent", "var(--c-" + kat.warna + ")");
+
+      var summary = document.createElement("summary");
+      var h2 = document.createElement("h2");
+      h2.textContent = kat.judul;
+      var count = document.createElement("span");
+      count.className = "count";
+      count.textContent = items.length + " file";
+      summary.appendChild(h2);
+      summary.appendChild(count);
+      details.appendChild(summary);
+
+      if (items.length === 0) {
+        var empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Belum ada file di kategori ini.";
+        details.appendChild(empty);
+      } else {
+        var list = document.createElement("ul");
+        items.forEach(function (f) {
+          var namaFile = f.path.split("/").pop();
+          var titik = namaFile.lastIndexOf(".");
+          var nama = titik > 0 ? namaFile.slice(0, titik) : namaFile;
+          var ekstensi = titik > 0 ? namaFile.slice(titik + 1) : "file";
+
+          var li = document.createElement("li");
+
+          var ext = document.createElement("span");
+          ext.className = "ext";
+          ext.textContent = ekstensi;
+
+          var name = document.createElement("span");
+          name.className = "name";
+          name.textContent = nama;
+          var sz = document.createElement("span");
+          sz.className = "size";
+          sz.textContent = ukuran(f.size);
+          name.appendChild(sz);
+
+          var a = document.createElement("button");
+          a.type = "button";
+          a.className = "btn";
+          a.textContent = "Unduh";
+          a.setAttribute("aria-label", "Unduh " + nama);
+          a.addEventListener("click", function () { unduh(a, f.path, namaFile); });
+
+          li.appendChild(ext);
+          li.appendChild(name);
+          li.appendChild(a);
+          list.appendChild(li);
+          rows.push({ li: li, nama: nama.toLowerCase() });
+        });
+        details.appendChild(list);
+      }
+
+      daftar.appendChild(details);
+      groups.push({ details: details, rows: rows, total: items.length, count: count });
+    });
+
+    saring();
+  }
+
+  function saring() {
+    var q = input.value.trim().toLowerCase();
+    var adaCocok = false;
+
+    groups.forEach(function (g) {
+      if (q === "") {
+        g.rows.forEach(function (r) { r.li.hidden = false; });
+        g.details.hidden = false;
+        g.details.open = false;
+        g.count.textContent = g.total + " file";
+        return;
+      }
+      var cocok = 0;
+      g.rows.forEach(function (r) {
+        var ok = r.nama.indexOf(q) !== -1;
+        r.li.hidden = !ok;
+        if (ok) cocok++;
+      });
+      g.details.hidden = cocok === 0;
+      g.details.open = cocok > 0;
+      g.count.textContent = cocok + " dari " + g.total + " file";
+      if (cocok > 0) adaCocok = true;
+    });
+
+    nomatch.style.display = (q !== "" && !adaCocok) ? "block" : "none";
+  }
+
+  input.addEventListener("input", saring);
+
+  var sudahMuat = false;
+  function muat() {
+    if (sudahMuat) return;
+    sudahMuat = true;
+    ambilDaftar().then(function (files) {
+      statusEl.style.display = "none";
+      gambar(files);
+    }).catch(function () {
+      sudahMuat = false;
+      statusEl.textContent = "Daftar file belum bisa dimuat. Coba muat ulang halaman beberapa menit lagi.";
+    });
+  }
+
+  /* Mulai: kalau PIN sudah benar di sesi ini, langsung buka. Kalau belum, minta PIN. */
+  if (sudahBuka()) { bukaHalaman(); }
+  else { el("pinbox").hidden = false; setTimeout(function () { el("inPin").focus(); }, 50); }
+</script>
+</body>
+</html>
