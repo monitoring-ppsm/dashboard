@@ -58,6 +58,14 @@
   .info h2{margin:0 0 6px;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;color:var(--biru)}
   .info ol,.info ul{margin:0;padding-left:20px;font-size:.82rem;line-height:1.55}
   .info li{margin:3px 0}
+  .info details{border-top:1px solid var(--garis);padding:8px 0}
+  .info details:first-of-type{border-top:0}
+  .info summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--tinta);padding:4px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .info summary::-webkit-details-marker{display:none}
+  .info summary::after{content:"+";font-size:1.2rem;color:var(--biru);font-weight:700}
+  .info details[open] summary::after{content:"\2212"}
+  .info details > *:not(summary){margin-top:6px}
+  .info .cat{font-size:.78rem;color:var(--abu);margin:6px 0 0}
   .info p{margin:10px 0 4px;font-size:.76rem;font-weight:700;color:var(--abu);text-transform:uppercase;letter-spacing:.04em}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
   #toast.tampil{opacity:1}
@@ -80,20 +88,45 @@
 
   <section class="info" aria-label="Keterangan pengisian">
     <h2>Keterangan pengisian</h2>
-    <ol>
-      <li>Buka <b>Laporan Sales</b>, ada pilihan shift 3 & 1,lalu pilih toko lanjut isi SPD dan STD.</li>
-      <li>khusus untuk laporan harian pilih tanggal lalu upload foto atau langsung dari kamera,cek angka dan akan otomatis terisi</li>
-      <li>Buka <b>Laporan Fokus</b>, pilih toko dan shift.</li>
-      <li>Isi angka tiap item sesuai actual hari itu. Tulis angka saja, tanpa titik atau koma.</li>
-      <li>Pastikan semua angka sudah benar, nanti otomatis masuk ke Spreadsheet Laporan Fokus.</li>
-      <li>Kalau salah isi, perbaiki angkanya lalu kirim ulang.</li>
-    </ol>
-    <p>Melihat hasil</p>
-    <ul>
-      <li><b>Pencapaian per toko</b> dan <b>Monitoring dashboard</b>: pencapaian dan penjualan, data ikut berubah setelah laporan terkirim.</li>
-      <li><b>Target PPSM</b>: pilih periode, lalu pilih toko.</li>
-      <li><b>Monitoring PL</b>: total PL tiap toko dari tanggal 1 sampai hari ini, pastikan pengisian sesuai di LAPORAN SALES.</li>
-    </ul>
+
+    <details open>
+      <summary>Laporan Fokus</summary>
+      <ol>
+        <li>Buka <b>Laporan Fokus</b>, pilih toko dan shift.</li>
+        <li>Isi angka tiap item sesuai actual hari itu. Tulis angka saja, tanpa titik atau koma.</li>
+        <li>Pastikan semua angka sudah benar, nanti otomatis masuk ke Spreadsheet Laporan Fokus.</li>
+        <li>Kalau salah isi, perbaiki angkanya lalu kirim ulang.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Tracking Expired</summary>
+      <ol>
+        <li>Buka <b>Tracking Expired</b>, lalu masuk dengan <b>NIK</b> kamu. Kode toko boleh dikosongkan. Data tersimpan per NIK, jadi tetap ada saat pindah HP.</li>
+        <li>Isi nama produk, nomor rak/chiller, tanggal exp, jumlah stok, dan <b>RH</b>. Bisa juga lewat input cepat (ketik atau suara), contoh: <i>Susu UHT, Rak 12, 2026-12-31, 10, RH 30</i>.</li>
+        <li><b>RH</b> adalah batas minimal hari sebelum exp. RH 30 berarti barang wajib ditarik atau diretur sebelum 30 hari menjelang exp.</li>
+        <li>Cek bagian <b>Pantauan</b>. Merah berarti sudah masuk RH, segera tarik atau retur. Hijau berarti belum masuk RH.</li>
+        <li>Barang yang sudah ditarik atau habis, tekan <b>Sudah ditarik/habis</b>. Kalau salah ketik, tekan <b>Edit</b>.</li>
+        <li>Tekan <b>Kirim Pantauan ke WhatsApp</b> untuk mengirim laporannya.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Arsip File</summary>
+      <ol>
+        <li>Buka <b>Arsip File</b>, lalu pilih kategori (PDF, Excel, atau PPTX).</li>
+        <li>Tekan file yang dibutuhkan untuk membuka atau mengunduhnya.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Melihat hasil</summary>
+      <ul>
+        <li><b>Pencapaian per toko</b> dan <b>Monitoring dashboard</b>: pencapaian dan penjualan, data ikut berubah setelah laporan terkirim.</li>
+        <li><b>Target PPSM</b>: pilih periode, lalu pilih toko.</li>
+        <li><b>Monitoring PL</b>: total PL tiap toko dari tanggal 1 sampai hari ini, pastikan pengisian sesuai di LAPORAN SALES.</li>
+      </ul>
+    </details>
   </section>
 </main>
 
@@ -118,7 +151,7 @@ const MENU = [
   { nama:"Monitoring PL",       ket:"Total PL tiap toko tanggal 1 sampai hari ini",
     link:"pl.html", ikon:"pl" },
   { nama:"Tracking Expired",    ket:"Pantau barang rawan expired dan RH",
-    link:"https://nafsey.github.io/TrackingEXP/", ikon:"exp" },
+    link:"tracker.html", ikon:"exp" },
   { nama:"Arsip File",          ket:"Kumpulan file kerja PDF, Excel, PPTX",
     link:"https://nafsey.github.io/arsip-file-kerja", ikon:"arsip" },
   { nama:"New Featured",        ket:"Fitur baru segera hadir",

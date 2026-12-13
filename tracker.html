@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker Exp - Dashboard COS</title>
+
+<style>
+  :root{
+    --merah:#d90429; --merah-tua:#b20020; --navy:#2b2d42; --abu:#f4f5f8; --garis:#d9dce3;
+    --teks:#1f2233; --hijau:#1b8a4b; --kuning:#c98a00; --oranye:#d9622b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--abu);color:var(--teks);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+  .kartu{background:#fff;border-radius:18px;margin:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+  .kartu.cepat{border:2.5px dashed var(--merah);background:#fff8f9}
+  h2{margin:0 0 12px;font-size:1.15rem;color:var(--merah)}
+  label{display:block;font-weight:700;margin:14px 0 6px;font-size:.95rem}
+  input,select,textarea{width:100%;padding:14px;border:1.5px solid var(--garis);border-radius:12px;font-size:1rem;font-family:inherit;background:#fff}
+  input:focus,textarea:focus{outline:3px solid #ffc2cd;border-color:var(--merah)}
+  .baris{display:flex;gap:10px}
+  .baris > *{flex:1}
+  .baris .kecil{flex:0 0 64px}
+  button{font-family:inherit;font-size:1rem;font-weight:700;border:0;border-radius:12px;padding:14px;cursor:pointer}
+  .btn-navy{background:var(--navy);color:#fff;width:100%;margin-top:12px}
+  .btn-merah{background:var(--merah);color:#fff;width:100%;margin-top:18px}
+  .btn-wa{background:#1fa855;color:#fff;width:100%;margin-top:12px}
+  .btn-abu{background:#e8eaf0;color:var(--teks)}
+  .hint{font-size:.9rem;color:#4a4f66;margin:0 0 10px}
+  .hint i{color:var(--merah)}
+  .mic{flex:0 0 64px;background:var(--navy);color:#fff;font-size:1.5rem}
+  .mic.rekam{background:var(--merah);animation:denyut 1s infinite}
+  @keyframes denyut{50%{opacity:.6}}
+  @media (prefers-reduced-motion:reduce){.mic.rekam{animation:none}}
+
+  .ringkas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .ringkas button{padding:10px 4px;background:#f0f1f5;color:var(--teks);font-size:.8rem;line-height:1.25;border:2px solid transparent}
+  .ringkas button b{display:block;font-size:1.3rem}
+  .ringkas button.aktif{border-color:var(--navy);background:#fff}
+  .ringkas .s-exp b{color:var(--merah)} .ringkas .s-segera b{color:var(--oranye)}
+  .ringkas .s-pantau b{color:var(--kuning)} .ringkas .s-aman b{color:var(--hijau)}
+
+  .item{border:1.5px solid var(--garis);border-left-width:8px;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .item.exp{border-left-color:var(--merah)} .item.segera{border-left-color:var(--oranye)}
+  .item.pantau{border-left-color:var(--kuning)} .item.aman{border-left-color:var(--hijau)}
+  .item .nama{font-weight:700;font-size:1.02rem}
+  .item .info{font-size:.9rem;color:#4a4f66;margin-top:2px}
+  .lencana{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:6px;color:#fff}
+  .exp .lencana{background:var(--merah)} .segera .lencana{background:var(--oranye)}
+  .pantau .lencana{background:var(--kuning)} .aman .lencana{background:var(--hijau)}
+  .aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .aksi button{padding:8px 12px;font-size:.85rem}
+  .kosong{text-align:center;color:#6b7088;padding:22px 8px}
+  .ringkas.dua{grid-template-columns:1fr 1fr}
+  .ringkas .s-rhm b{color:var(--merah)} .ringkas .s-rhb b{color:var(--hijau)}
+  .rhnote{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:.88rem;font-weight:600;line-height:1.35}
+  .rhnote.masuk{background:#ffe3e8;color:#9b0020}
+  .rhnote.belum{background:#e2f5e9;color:#146c3a}
+  .rhnote.tanpa{background:#eef0f5;color:#5b607a;font-weight:500}
+  [hidden]{display:none !important}
+  .login{max-width:420px;margin:12vh auto 0}
+  .login h2{font-size:1.3rem;text-align:center}
+  .login .sub{text-align:center;color:#4a4f66;margin:0 0 6px;font-size:.95rem}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--merah-tua);color:#fff;padding:12px 16px;font-weight:700}
+  .bar button{background:var(--navy);color:#fff;padding:8px 14px;font-size:.9rem}
+  .overlay{position:fixed;inset:0;background:rgba(20,22,40,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .modal{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 24px}
+  .modal h2{margin-bottom:4px}
+  .modal .baris{margin-top:16px}
+  .modal .baris button{margin:0}
+  .sync{font-size:.82rem;color:#4a4f66;padding:8px 18px 0;font-weight:600}
+  .sync button{margin-left:6px;padding:5px 10px;font-size:.78rem;border-radius:8px;background:#e8eaf0;color:var(--teks)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+  #toast.tampil{opacity:1}
+  .kembali{display:block;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;font-size:.95rem}
+  .kembali:active{opacity:.8}
+</style>
+</head>
+<body>
+<a class="kembali" href="./">← Menu Utama</a>
+
+<!-- ===== LOGIN NIK ===== -->
+<section class="kartu login" id="login">
+  <h2>🔐 Masuk dengan NIK</h2>
+  <p class="sub">Data expired tersimpan terpisah untuk setiap NIK.</p>
+  <label for="inNik">NIK:</label>
+  <input id="inNik" inputmode="numeric" autocomplete="off" placeholder="Contoh: 16101121">
+  <label for="inToko">Kode Toko (opsional):</label>
+  <input id="inToko" autocomplete="off" placeholder="Contoh: BE51">
+  <button class="btn-merah" id="btnMasuk" type="button">Masuk</button>
+</section>
+
+<div id="app" hidden>
+<div class="bar"><span id="infoNik"></span><button id="btnKeluar" type="button">Keluar 🚪</button></div>
+<div class="sync"><span id="teksSync"></span> <button id="btnSinkron" type="button">🔄 Sinkron sekarang</button></div>
+
+<!-- ===== INPUT CEPAT ===== -->
+<section class="kartu cepat">
+  <h2>⚡ Input Cepat Expired (Suara / Teks)</h2>
+  <p class="hint">Ketik bebas atau klik mic 🎤 lalu ngomong:<br><i>"Susu UHT, Rak 12, 2026-12-31, 10, RH 30"</i></p>
+  <div class="baris">
+    <textarea id="cepat" rows="2" placeholder="Contoh: Susu UHT 1L, Rak 12, 2026-12-31, 10, RH 30"></textarea>
+    <button class="mic" id="btnMic" type="button" aria-label="Rekam suara">🎤</button>
+  </div>
+  <button class="btn-navy" id="btnCepat" type="button">✨ Eksekusi &amp; Simpan Exp</button>
+</section>
+
+<!-- ===== FORM MANUAL ===== -->
+<section class="kartu">
+  <h2>🚨 Input Barang Rawan Expired</h2>
+  <label for="nama">Nama Produk / PLU:</label>
+  <input id="nama" placeholder="Contoh: Susu UHT 1L">
+  <label for="rak">Nomor Rak / Chiller:</label>
+  <input id="rak" placeholder="Contoh: Rak 12 / Chiller 02">
+  <label for="tgl">Tanggal Kadaluarsa (Exp Date):</label>
+  <input id="tgl" type="date">
+  <label for="qty">Jumlah Stok (Pcs):</label>
+  <input id="qty" type="number" inputmode="numeric" min="1" placeholder="Contoh: 10">
+  <label for="rh">RH (batas minimal hari sebelum exp, wajib ditarik/retur):</label>
+  <input id="rh" type="number" inputmode="numeric" min="0" placeholder="Contoh: 30">
+  <button class="btn-merah" id="btnSimpan" type="button">Simpan ke List Expired</button>
+</section>
+
+<!-- ===== PANTAUAN ===== -->
+<section class="kartu">
+  <h2>📋 Pantauan Data Expired</h2>
+  <div class="ringkas" id="ringkas"></div>
+  <div class="ringkas dua" id="ringkasRH"></div>
+  <div id="daftar"></div>
+
+  <label for="noWa">Nomor WhatsApp tujuan (opsional):</label>
+  <input id="noWa" type="tel" inputmode="tel" placeholder="Contoh: 08123456789 (kosong = pilih kontak/grup di WA)">
+  <button class="btn-wa" id="btnWa" type="button">📲 Kirim Pantauan ke WhatsApp</button>
+  <button class="btn-abu btn-wa" style="background:#e8eaf0;color:#1f2233" id="btnSalin" type="button">📋 Salin Teks Laporan</button>
+</section>
+
+</div><!-- /app -->
+
+<!-- ===== MODAL EDIT ===== -->
+<div class="overlay" id="modalEdit" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="judulEdit">
+    <h2 id="judulEdit">✏️ Edit Data Expired</h2>
+    <label for="eNama">Nama Produk / PLU:</label>
+    <input id="eNama">
+    <label for="eRak">Nomor Rak / Chiller:</label>
+    <input id="eRak">
+    <label for="eTgl">Tanggal Kadaluarsa (Exp Date):</label>
+    <input id="eTgl" type="date">
+    <label for="eQty">Jumlah Stok (Pcs):</label>
+    <input id="eQty" type="number" inputmode="numeric" min="1">
+    <label for="eRh">RH (hari):</label>
+    <input id="eRh" type="number" inputmode="numeric" min="0">
+    <div class="baris">
+      <button class="btn-abu" id="btnBatalEdit" type="button">Batal</button>
+      <button class="btn-merah" style="margin-top:0" id="btnSimpanEdit" type="button">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL KONFIRMASI ===== -->
+<div class="overlay" id="modalTanya" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="judulTanya">
+    <h2 id="judulTanya"></h2>
+    <p id="isiTanya" style="margin:6px 0 0;line-height:1.45"></p>
+    <div class="baris">
+      <button class="btn-abu" id="btnTidak" type="button">Tidak</button>
+      <button class="btn-merah" style="margin-top:0" id="btnYa" type="button">Ya</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ====== PENGATURAN ====== */
+const BATAS_SEGERA = 7;          // hari: merah-oranye
+const BATAS_PANTAU = 30;         // hari: kuning
+// URL Web App Google Apps Script (lihat panduan). Kosong = data hanya tersimpan di HP ini.
+const API_URL = "https://script.google.com/macros/s/AKfycbzUbos_9wO5DgEIKElLdGI6LYqZ_ud3jVCJTnNQvE3CfY5CkVaYFzO_KM82Qo2xZ6mqNQ/exec";
+let NIK = "", TOKO = "", KUNCI = "";
+
+/* ====== DATA ====== */
+let data = [];
+let filter = "semua";
+function simpanLokal(){ try{ localStorage.setItem(KUNCI, JSON.stringify(data)); }catch(e){} }
+function simpanData(){ simpanLokal(); jadwalSinkron(); }
+const $ = id => document.getElementById(id);
+
+function toast(t){
+  const el=$("toast"); el.textContent=t; el.classList.add("tampil");
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("tampil"),2400);
+}
+
+/* ====== TANGGAL ====== */
+const BULAN = ["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"];
+const pad = n => String(n).padStart(2,"0");
+function hariIni(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function selisihHari(iso){
+  const [y,m,d]=iso.split("-").map(Number);
+  return Math.round((new Date(y,m-1,d) - hariIni())/86400000);
+}
+function formatTgl(iso){
+  const [y,m,d]=iso.split("-").map(Number);
+  return `${d} ${BULAN[m-1].slice(0,3)} ${y}`;
+}
+function status(iso){
+  const s = selisihHari(iso);
+  if (s < 0)  return {k:"exp",   label:`Sudah expired ${-s} hari`};
+  if (s === 0) return {k:"exp",  label:"Expired HARI INI"};
+  if (s <= BATAS_SEGERA) return {k:"segera", label:`${s} hari lagi`};
+  if (s <= BATAS_PANTAU) return {k:"pantau", label:`${s} hari lagi`};
+  return {k:"aman", label:`${s} hari lagi`};
+}
+function bacaTanggal(teks){
+  let t = teks.trim().toLowerCase();
+  let m = t.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m = t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+  if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  m = t.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (m){
+    const i = BULAN.findIndex(b => b.startsWith(m[2].slice(0,3)));
+    if (i>=0) return `${m[3]}-${pad(i+1)}-${pad(m[1])}`;
+  }
+  return null;
+}
+
+/* ====== TAMBAH DATA ====== */
+function tambah(nama, rak, tgl, qty, rh){
+  if (!nama || !tgl || !qty){ toast("Nama, tanggal exp, dan jumlah wajib diisi"); return false; }
+  data.push({ id: "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), nama, rak: rak||"-", tgl, qty:Number(qty), rh:Number(rh)||0, selesai:false, hapus:false, u:Date.now() });
+  simpanData(); render();
+  toast("Tersimpan ke list expired ✅");
+  return true;
+}
+
+$("btnSimpan").onclick = () => {
+  if (tambah($("nama").value.trim(), $("rak").value.trim(), $("tgl").value, $("qty").value, $("rh").value)){
+    ["nama","rak","tgl","qty","rh"].forEach(i => $(i).value="");
+  }
+};
+
+/* Input cepat: "Nama, Rak, Tanggal, Jumlah, RH 30" */
+$("btnCepat").onclick = () => {
+  const teks = $("cepat").value.trim();
+  if (!teks){ toast("Isi dulu teks atau rekam suara"); return; }
+  const bagian = teks.split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+  let nama="", rak="", tgl=null, qty=null, rh=0;
+  bagian.forEach(b=>{
+    const t = bacaTanggal(b);
+    if (t && !tgl) tgl = t;
+    else if (/^r\s*h\s*[:=]?\s*\d+/i.test(b)) rh = parseInt(b.replace(/\D/g,""));
+    else if (/^(rak|chiller|chill|gondola|freezer)/i.test(b)) rak = b;
+    else if (/^\d+(\s*pcs)?$/i.test(b)) qty = parseInt(b);
+    else if (!nama) nama = b;
+  });
+  if (tambah(nama, rak, tgl, qty, rh)) $("cepat").value = "";
+  else toast("Format: Nama, Rak, Tanggal, Jumlah, RH 30");
+};
+
+/* Suara */
+(function(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $("btnMic");
+  if (!SR){ btn.onclick = () => toast("Browser ini belum mendukung suara, ketik saja"); return; }
+  const rec = new SR(); rec.lang = "id-ID"; rec.interimResults = false;
+  rec.onresult = e => { $("cepat").value = e.results[0][0].transcript; };
+  rec.onend = () => btn.classList.remove("rekam");
+  rec.onerror = () => { btn.classList.remove("rekam"); toast("Mic gagal, cek izin mikrofon"); };
+  btn.onclick = () => { btn.classList.add("rekam"); try{ rec.start(); }catch(e){} };
+})();
+
+/* ====== RH (batas minimal hari tarik/retur) ====== */
+function tambahHari(iso, n){
+  const [y,m,d]=iso.split("-").map(Number);
+  const t=new Date(y,m-1,d+n);
+  return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+}
+function infoRH(d){
+  const rh = Number(d.rh)||0;
+  if (!rh) return {ada:false};
+  const s = selisihHari(d.tgl);
+  return { ada:true, rh, masuk: s <= rh, telat: rh - s, sisa: s - rh, tglTarik: tambahHari(d.tgl, -rh) };
+}
+function teksRH(d){
+  const r = infoRH(d);
+  if (!r.ada) return {k:"tanpa", t:"RH belum diisi"};
+  if (r.masuk){
+    const jejak = r.telat===0 ? "Masuk RH hari ini" : `Masuk RH sejak ${r.telat} hari lalu`;
+    return {k:"masuk", t:`⚠️ SUDAH MASUK RH ${r.rh} hari. ${jejak}, segera tarik/retur!`};
+  }
+  return {k:"belum", t:`✅ Belum masuk RH ${r.rh} hari. Masuk RH ${r.sisa} hari lagi (tarik sebelum ${formatTgl(r.tglTarik)})`};
+}
+
+/* ====== TAMPILAN PANTAUAN ====== */
+function urut(){
+  // urut dari sisa hari terdekat (tanggal exp paling awal); sama -> RH lebih besar dulu
+  return data.filter(d=>!d.selesai && !d.hapus).sort((a,b)=>a.tgl.localeCompare(b.tgl) || (Number(b.rh)||0)-(Number(a.rh)||0));
+}
+function cocok(d){
+  if (filter==="semua") return true;
+  const r = infoRH(d);
+  if (filter==="rhmasuk") return r.ada && r.masuk;
+  if (filter==="rhbelum") return r.ada && !r.masuk;
+  return status(d.tgl).k===filter;
+}
+function render(){
+  const aktif = urut();
+  const hitung = {exp:0,segera:0,pantau:0,aman:0};
+  let rhMasuk=0, rhBelum=0;
+  aktif.forEach(d => {
+    hitung[status(d.tgl).k]++;
+    const r = infoRH(d);
+    if (r.ada){ r.masuk ? rhMasuk++ : rhBelum++; }
+  });
+
+  const tombol = [
+    ["exp","Expired","s-exp"],["segera","≤ "+BATAS_SEGERA+" hari","s-segera"],
+    ["pantau","≤ "+BATAS_PANTAU+" hari","s-pantau"],["aman","Aman","s-aman"]
+  ];
+  $("ringkas").innerHTML = tombol.map(([k,l,c]) =>
+    `<button type="button" class="${c} ${filter===k?"aktif":""}" data-f="${k}"><b>${hitung[k]}</b>${l}</button>`).join("");
+  $("ringkasRH").innerHTML =
+    `<button type="button" class="s-rhm ${filter==="rhmasuk"?"aktif":""}" data-f="rhmasuk"><b>${rhMasuk}</b>Sudah masuk RH</button>` +
+    `<button type="button" class="s-rhb ${filter==="rhbelum"?"aktif":""}" data-f="rhbelum"><b>${rhBelum}</b>Belum masuk RH</button>`;
+  document.querySelectorAll("#ringkas button, #ringkasRH button").forEach(b => b.onclick = () => {
+    filter = filter===b.dataset.f ? "semua" : b.dataset.f; render();
+  });
+
+  const tampil = aktif.filter(cocok);
+  if (!tampil.length){
+    $("daftar").innerHTML = `<div class="kosong">${aktif.length ? "Tidak ada data di kategori ini." : "Belum ada data. Isi form di atas untuk mulai memantau."}</div>`;
+    return;
+  }
+  $("daftar").innerHTML = tampil.map(d => {
+    const s = status(d.tgl);
+    const rh = teksRH(d);
+    return `<div class="item ${s.k}">
+      <div class="nama">${esc(d.nama)}</div>
+      <div class="info">${esc(d.rak)} · ${d.qty} pcs · Exp ${formatTgl(d.tgl)}</div>
+      <span class="lencana">${s.label}</span>
+      <div class="rhnote ${rh.k}">${rh.t}</div>
+      <div class="aksi">
+        <button type="button" class="btn-abu" data-edit="${d.id}">✏️ Edit</button>
+        <button type="button" class="btn-abu" data-selesai="${d.id}">✔ Sudah ditarik/habis</button>
+        <button type="button" class="btn-abu" data-hapus="${d.id}">🗑 Hapus</button>
+      </div></div>`;
+  }).join("");
+  $("daftar").querySelectorAll("[data-selesai]").forEach(b => b.onclick = () => {
+    const it = data.find(x => String(x.id)===b.dataset.selesai); if(!it) return;
+    tanya("✔ Sudah ditarik/habis?", `"${it.nama}" akan ditandai selesai dan hilang dari daftar pantauan.`, "Ya, sudah", () => {
+      it.selesai = true; it.u = Date.now(); simpanData(); render(); toast("Ditandai selesai");
+    });
+  });
+  $("daftar").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => bukaEdit(b.dataset.edit));
+  $("daftar").querySelectorAll("[data-hapus]").forEach(b => b.onclick = () => {
+    const it = data.find(x => String(x.id)===b.dataset.hapus); if(!it) return;
+    tanya("🗑 Hapus data ini?", `"${it.nama}" akan dihapus permanen dan tidak bisa dikembalikan.`, "Ya, hapus", () => {
+      it.hapus = true; it.u = Date.now(); simpanData(); render(); toast("Data dihapus");
+    });
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ====== LAPORAN WHATSAPP ====== */
+function buatLaporan(){
+  const aktif = urut();
+  if (!aktif.length) return "";
+  const masuk=[], belum=[], tanpa=[];
+  aktif.forEach(d => { const r=infoRH(d); if(!r.ada) tanpa.push(d); else if(r.masuk) masuk.push(d); else belum.push(d); });
+  const tgl = new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  let t = `*LAPORAN PANTAUAN EXPIRED*\nToko: ${TOKO||"-"} | NIK: ${NIK}\n${tgl}\n`;
+  const blok = (judul, arr, ket) => {
+    if (!arr.length) return;
+    t += `\n*${judul}* (${arr.length} item)\n`;
+    arr.forEach((d,i)=>{ t += `${i+1}. ${d.nama} - ${d.rak} - ${d.qty} pcs - Exp ${formatTgl(d.tgl)}${ket(d)}\n`; });
+  };
+  blok("🔴 SUDAH MASUK RH - SEGERA TARIK/RETUR", masuk, d => {
+    const r=infoRH(d);
+    return ` | RH ${r.rh} hari | ${r.telat===0?"masuk RH hari ini":"masuk RH "+r.telat+" hari lalu"}${selisihHari(d.tgl)<0?" | SUDAH EXPIRED":""}`;
+  });
+  blok("🟢 BELUM MASUK RH", belum, d => {
+    const r=infoRH(d);
+    return ` | RH ${r.rh} hari | tarik sebelum ${formatTgl(r.tglTarik)} (${r.sisa} hari lagi)`;
+  });
+  blok("⚪ RH BELUM DIISI", tanpa, d => ` (${status(d.tgl).label})`);
+  return t.trim();
+}
+$("btnWa").onclick = () => {
+  const teks = buatLaporan();
+  if (!teks){ toast("Belum ada data yang perlu dilaporkan"); return; }
+  let no = $("noWa").value.replace(/\D/g,"");
+  try{ localStorage.setItem("noWa_"+NIK, $("noWa").value); }catch(e){}
+  if (no.startsWith("0")) no = "62" + no.slice(1);
+  const url = (no ? `https://wa.me/${no}` : `https://wa.me/`) + `?text=${encodeURIComponent(teks)}`;
+  window.open(url, "_blank");
+};
+$("btnSalin").onclick = async () => {
+  const teks = buatLaporan();
+  if (!teks){ toast("Belum ada data"); return; }
+  try{ await navigator.clipboard.writeText(teks); toast("Laporan disalin"); }
+  catch(e){ toast("Gagal menyalin"); }
+};
+
+/* ====== KONFIRMASI YA/TIDAK ====== */
+let aksiYa = null;
+function tanya(judul, isi, labelYa, fungsi){
+  $("judulTanya").textContent = judul;
+  $("isiTanya").textContent = isi;
+  $("btnYa").textContent = labelYa || "Ya";
+  aksiYa = fungsi;
+  $("modalTanya").hidden = false;
+}
+function tutupTanya(){ $("modalTanya").hidden = true; aksiYa = null; }
+$("btnTidak").onclick = tutupTanya;
+$("btnYa").onclick = () => { const f = aksiYa; tutupTanya(); if (f) f(); };
+$("modalTanya").addEventListener("click", e => { if (e.target === $("modalTanya")) tutupTanya(); });
+
+/* ====== EDIT DATA ====== */
+let editId = null;
+function bukaEdit(id){
+  const d = data.find(x => String(x.id)===String(id));
+  if (!d) return;
+  editId = d.id;
+  $("eNama").value = d.nama;
+  $("eRak").value = d.rak==="-" ? "" : d.rak;
+  $("eTgl").value = d.tgl;
+  $("eQty").value = d.qty;
+  $("eRh").value = d.rh || "";
+  $("modalEdit").hidden = false;
+}
+function tutupEdit(){ $("modalEdit").hidden = true; editId = null; }
+$("btnBatalEdit").onclick = tutupEdit;
+$("modalEdit").addEventListener("click", e => { if (e.target === $("modalEdit")) tutupEdit(); });
+$("btnSimpanEdit").onclick = () => {
+  const d = data.find(x => x.id === editId);
+  if (!d){ tutupEdit(); return; }
+  const nama = $("eNama").value.trim(), tgl = $("eTgl").value, qty = Number($("eQty").value);
+  if (!nama || !tgl || !qty){ toast("Nama, tanggal exp, dan jumlah wajib diisi"); return; }
+  d.nama = nama; d.rak = $("eRak").value.trim() || "-"; d.tgl = tgl; d.qty = qty; d.rh = Number($("eRh").value) || 0; d.u = Date.now();
+  simpanData(); render(); tutupEdit();
+  toast("Perubahan tersimpan ✅");
+};
+
+/* ====== SINKRON CLOUD (Google Sheets) ====== */
+let sinkronTimer = null, sedangSinkron = false, adaPerubahan = false;
+function setStatus(t){ $("teksSync").textContent = t; }
+function tampilInfo(){ $("infoNik").textContent = "👤 NIK: " + NIK + (TOKO ? " | 🏪 " + TOKO : ""); }
+function norm(d){
+  if (typeof d.id !== "string") d.id = "i" + String(d.id).replace(/\D/g,"");
+  if (!d.u) d.u = Date.now();
+  d.hapus = !!d.hapus; d.selesai = !!d.selesai;
+  return d;
+}
+function gabung(a, b){
+  const peta = {};
+  [].concat(a, b).forEach(d => {
+    if (!d || !d.id) return;
+    const lama = peta[d.id];
+    if (!lama || (Number(d.u)||0) > (Number(lama.u)||0)) peta[d.id] = d;
+  });
+  return Object.values(peta).map(norm);
+}
+function jadwalSinkron(){
+  if (!API_URL || !NIK) return;
+  clearTimeout(sinkronTimer);
+  sinkronTimer = setTimeout(sinkron, 800);
+}
+async function sinkron(){
+  if (!API_URL || !NIK) return;
+  if (!navigator.onLine){ setStatus("📴 Offline · tersimpan di HP, akan disinkron saat online"); return; }
+  if (sedangSinkron){ adaPerubahan = true; return; }
+  sedangSinkron = true;
+  setStatus("🔄 Menyinkronkan…");
+  const nikSaatIni = NIK;
+  try{
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"sync", nik:NIK, toko:TOKO, items:data })
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "gagal");
+    if (NIK !== nikSaatIni) return;
+    data = gabung(data, j.items || []);
+    if (j.toko && !TOKO){ TOKO = j.toko; try{ localStorage.setItem("toko_"+NIK, TOKO); }catch(e){} tampilInfo(); }
+    simpanLokal(); render();
+    setStatus("☁️ Tersinkron " + new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+  }catch(e){
+    setStatus("⚠️ Gagal sinkron (" + String(e && e.message || e).slice(0,70) + "). Data aman di HP.");
+  }finally{
+    sedangSinkron = false;
+    if (adaPerubahan){ adaPerubahan = false; jadwalSinkron(); }
+  }
+}
+$("btnSinkron").onclick = () => { if (!API_URL){ toast("API_URL belum diisi"); return; } sinkron(); };
+window.addEventListener("online", sinkron);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sinkron(); });
+setInterval(() => { if (!document.hidden) sinkron(); }, 60000);
+
+/* ====== LOGIN NIK ====== */
+function mulai(nik, toko){
+  NIK = nik; KUNCI = "exp_" + nik;
+  try{
+    if (toko) localStorage.setItem("toko_"+nik, toko);
+    TOKO = toko || localStorage.getItem("toko_"+nik) || "";
+    localStorage.setItem("nik_aktif", nik);
+    data = JSON.parse(localStorage.getItem(KUNCI) || "[]");
+    $("noWa").value = localStorage.getItem("noWa_"+nik) || "";
+  }catch(e){ data = []; TOKO = toko || ""; }
+  data = (Array.isArray(data) ? data : []).map(norm);
+  simpanLokal();
+  filter = "semua";
+  tampilInfo();
+  setStatus(API_URL ? "🔄 Menghubungkan…" : "💾 Tersimpan di HP ini saja");
+  $("login").hidden = true; $("app").hidden = false;
+  render();
+  sinkron();
+}
+$("btnMasuk").onclick = () => {
+  const nik = $("inNik").value.replace(/\s/g,"");
+  if (!/^\d{6,16}$/.test(nik)){ toast("NIK harus berupa angka (6-16 digit)"); return; }
+  mulai(nik, $("inToko").value.trim().toUpperCase());
+};
+$("inNik").addEventListener("keydown", e => { if (e.key==="Enter") $("btnMasuk").click(); });
+$("btnKeluar").onclick = () => {
+  try{ localStorage.removeItem("nik_aktif"); }catch(e){}
+  tutupEdit(); tutupTanya(); clearTimeout(sinkronTimer); setStatus("");
+  NIK = ""; data = [];
+  ["cepat","nama","rak","tgl","qty","rh","noWa"].forEach(i => $(i).value="");
+  $("inNik").value = ""; $("inToko").value = "";
+  $("app").hidden = true; $("login").hidden = false;
+};
+(function(){
+  let n = null; try{ n = localStorage.getItem("nik_aktif"); }catch(e){}
+  if (n) mulai(n, ""); else $("login").hidden = false;
+})();
+</script>
+</body>
+</html>
