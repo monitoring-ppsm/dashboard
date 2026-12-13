@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monitoring Area</title>
 <meta name="theme-color" content="#d9191f">
+<link rel="manifest" href="manifest-monitoring.json">
+<link rel="icon" href="monitoring-192.png">
+<link rel="apple-touch-icon" href="monitoring-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
   :root{
     --merah:#d9191f; --biru:#0b4a9e; --tinta:#1b2145; --kartu:#fbf8fc;
@@ -188,6 +192,11 @@ function toast(t){
   const el = document.getElementById("toast");
   el.textContent = t; el.classList.add("tampil");
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("tampil"), 2200);
+}
+
+/* ====== PWA: agar bisa dipasang seperti aplikasi ====== */
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw-monitoring.js").catch(()=>{}));
 }
 </script>
 </body>
