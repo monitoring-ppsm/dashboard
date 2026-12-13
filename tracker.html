@@ -84,9 +84,9 @@
   <h2>🔐 Masuk dengan NIK</h2>
   <p class="sub">Data expired tersimpan terpisah untuk setiap NIK.</p>
   <label for="inNik">NIK:</label>
-  <input id="inNik" inputmode="numeric" autocomplete="off" placeholder="Contoh: 16101121">
+  <input id="inNik" inputmode="numeric" autocomplete="off" placeholder="Contoh: 13094540">
   <label for="inToko">Kode Toko (opsional):</label>
-  <input id="inToko" autocomplete="off" placeholder="Contoh: BE51">
+  <input id="inToko" autocomplete="off" placeholder="Contoh: B666">
   <button class="btn-merah" id="btnMasuk" type="button">Masuk</button>
 </section>
 
@@ -97,7 +97,7 @@
 <!-- ===== INPUT CEPAT ===== -->
 <section class="kartu cepat">
   <h2>⚡ Input Cepat Expired (Suara / Teks)</h2>
-  <p class="hint">Ketik bebas atau klik mic 🎤 lalu ngomong:<br><i>"Susu UHT, Rak 12, 2026-12-31, 10, RH 30"</i></p>
+  <p class="hint">Ketik bebas atau klik mic 🎤 lalu ngomong:<br><i>"Susu UHT, Rak 12, 12-12-2026, 10, RH 30"</i></p>
   <div class="baris">
     <textarea id="cepat" rows="2" placeholder="Contoh: Susu UHT 1L, Rak 12, 2026-12-31, 10, RH 30"></textarea>
     <button class="mic" id="btnMic" type="button" aria-label="Rekam suara">🎤</button>
@@ -111,10 +111,10 @@
   <label for="nama">Nama Produk / PLU:</label>
   <input id="nama" placeholder="Contoh: Susu UHT 1L">
   <label for="rak">Nomor Rak / Chiller:</label>
-  <input id="rak" placeholder="Contoh: Rak 12 / Chiller 02">
+  <input id="rak" placeholder="Contoh: Rak AT1 / Chiller AU2">
   <label for="tgl">Tanggal Kadaluarsa (Exp Date):</label>
   <input id="tgl" type="date">
-  <label for="qty">Jumlah Stok (Pcs):</label>
+  <label for="qty">Jumlah (Pcs):</label>
   <input id="qty" type="number" inputmode="numeric" min="1" placeholder="Contoh: 10">
   <label for="rh">RH (batas minimal hari sebelum exp, wajib ditarik/retur):</label>
   <input id="rh" type="number" inputmode="numeric" min="0" placeholder="Contoh: 30">
