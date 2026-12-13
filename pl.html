@@ -38,7 +38,7 @@
 <main>
   <a class="back" href="index.html">&larr; Kembali ke menu</a>
   <h2>Monitoring PL</h2>
-  <p class="sub" id="sub">Total PL tiap toko dari tanggal 1 sampai hari berjalan, diurutkan dari persentase tertinggi.</p>
+  <p class="sub" id="sub">Total PL tiap toko dari tanggal 1 sampai hari berjalan, diurutkan dari persentase PL terbesar (merah di atas).</p>
   <div id="stat" role="status"></div>
   <div class="wrap"><table id="tb"></table></div>
   <p class="legend" id="legend"></p>
@@ -46,7 +46,7 @@
 
 <script>
 // ====== GANTI dengan URL web app Apps Script (berakhiran /exec), sama seperti di index.html ======
-const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbx_nm0zN31VpnR7UVukcjEMlfkf2qqIu9DDWE8Y-0bEV78-MtxkFpVe_0SDRadMEUVU/exec';
 
 // Data contoh (dari screenshot) dipakai hanya selama API_URL belum diisi.
 const CONTOH = [
@@ -71,7 +71,7 @@ const persen = r => r.sales ? r.pl / r.sales * 100 : 0;
 const BATAS_MERAH = -0.16;
 function status(r){ return Number(persen(r).toFixed(2)) > BATAS_MERAH; }   // true = hijau
 
-let rows = [], sortKey = 'c', sortDir = -1;   // default: persentase tertinggi di atas
+let rows = [], sortKey = 'c', sortDir = 1;   // default: PL terbesar (paling minus, merah) di atas
 const KEYS = {k:r=>r.kode, n:r=>r.nama, s:r=>r.sales, p:r=>r.pl, c:persen};
 
 function gambar(){
@@ -100,7 +100,7 @@ function muat(){
     if(!d.ok) throw new Error(d.error||'Terjadi kesalahan di server.');
     rows = d.data.rows.map(r=>({kode:r.kode, nama:NAMA[r.kode]||r.nama, sales:r.sales, pl:r.pl}));
     const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    $('sub').textContent = 'Total PL dan penjualan (Exclude E Voucher) tanggal 1 sampai '+d.data.sampai+' '+BLN[d.data.bulan-1]+' '+d.data.tahun+', diurutkan dari persentase tertinggi.';
+    $('sub').textContent = 'Total PL dan penjualan (Exclude E Voucher) tanggal 1 sampai '+d.data.sampai+' '+BLN[d.data.bulan-1]+' '+d.data.tahun+', diurutkan dari persentase PL terbesar (merah di atas).';
     gambar();
     $('stat').className='';
     $('stat').textContent = 'Diperbarui pukul '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'. '+rows.length+' toko.';
