@@ -132,6 +132,7 @@
   <input id="noWa" type="tel" inputmode="tel" placeholder="Contoh: 08123456789 (kosong = pilih kontak/grup di WA)">
   <button class="btn-wa" id="btnWa" type="button">📲 Kirim Pantauan ke WhatsApp</button>
   <button class="btn-abu btn-wa" style="background:#e8eaf0;color:#1f2233" id="btnSalin" type="button">📋 Salin Teks Laporan</button>
+  <button class="btn-abu btn-wa" style="background:#e8eaf0;color:#1f2233" id="btnIngatSemua" type="button">⏰ Ingatkan Semua di Kalender</button>
 </section>
 
 </div><!-- /app -->
@@ -175,6 +176,8 @@
 /* ====== PENGATURAN ====== */
 const BATAS_SEGERA = 7;          // hari: merah-oranye
 const BATAS_PANTAU = 30;         // hari: kuning
+const JAM_PENGINGAT = 8;         // alarm kalender berbunyi jam 08.00
+const HARI_SEBELUM = 1;          // pengingat pertama 1 hari sebelum batas tarik
 // URL Web App Google Apps Script (lihat panduan). Kosong = data hanya tersimpan di HP ini.
 const API_URL = "https://script.google.com/macros/s/AKfycbzUbos_9wO5DgEIKElLdGI6LYqZ_ud3jVCJTnNQvE3CfY5CkVaYFzO_KM82Qo2xZ6mqNQ/exec";
 let NIK = "", TOKO = "", KUNCI = "";
@@ -203,13 +206,16 @@ function formatTgl(iso){
   const [y,m,d]=iso.split("-").map(Number);
   return `${d} ${BULAN[m-1].slice(0,3)} ${y}`;
 }
-function status(iso){
-  const s = selisihHari(iso);
-  if (s < 0)  return {k:"exp",   label:`Sudah expired ${-s} hari`};
-  if (s === 0) return {k:"exp",  label:"Expired HARI INI"};
-  if (s <= BATAS_SEGERA) return {k:"segera", label:`${s} hari lagi`};
-  if (s <= BATAS_PANTAU) return {k:"pantau", label:`${s} hari lagi`};
-  return {k:"aman", label:`${s} hari lagi`};
+// Sisa hari menuju hari PENARIKAN = tanggal exp dikurangi RH. Kalau RH kosong, dihitung sampai exp.
+function sisaTarik(d){ return selisihHari(d.tgl) - (Number(d.rh)||0); }
+function status(d){
+  const rh = Number(d.rh)||0, s = sisaTarik(d);
+  const kata = rh ? "Tarik" : "Exp";
+  if (s < 0)   return {k:"exp", label: rh ? `Lewat batas tarik ${-s} hari` : `Sudah expired ${-s} hari`};
+  if (s === 0) return {k:"exp", label: rh ? "Tarik HARI INI" : "Expired HARI INI"};
+  if (s <= BATAS_SEGERA) return {k:"segera", label:`${kata} ${s} hari lagi`};
+  if (s <= BATAS_PANTAU) return {k:"pantau", label:`${kata} ${s} hari lagi`};
+  return {k:"aman", label:`${kata} ${s} hari lagi`};
 }
 function bacaTanggal(teks){
   let t = teks.trim().toLowerCase();
@@ -289,33 +295,33 @@ function teksRH(d){
     const jejak = r.telat===0 ? "Masuk RH hari ini" : `Masuk RH sejak ${r.telat} hari lalu`;
     return {k:"masuk", t:`⚠️ SUDAH MASUK RH ${r.rh} hari. ${jejak}, segera tarik/retur!`};
   }
-  return {k:"belum", t:`✅ Belum masuk RH ${r.rh} hari. Masuk RH ${r.sisa} hari lagi (tarik sebelum ${formatTgl(r.tglTarik)})`};
+  return {k:"belum", t:`✅ Belum masuk RH ${r.rh} hari. Batas tarik: ${formatTgl(r.tglTarik)}`};
 }
 
 /* ====== TAMPILAN PANTAUAN ====== */
 function urut(){
-  // urut dari sisa hari terdekat (tanggal exp paling awal); sama -> RH lebih besar dulu
-  return data.filter(d=>!d.selesai && !d.hapus).sort((a,b)=>a.tgl.localeCompare(b.tgl) || (Number(b.rh)||0)-(Number(a.rh)||0));
+  // urut dari hari penarikan terdekat; sama -> tanggal exp lebih awal dulu
+  return data.filter(d=>!d.selesai && !d.hapus).sort((a,b)=>sisaTarik(a)-sisaTarik(b) || a.tgl.localeCompare(b.tgl));
 }
 function cocok(d){
   if (filter==="semua") return true;
   const r = infoRH(d);
   if (filter==="rhmasuk") return r.ada && r.masuk;
   if (filter==="rhbelum") return r.ada && !r.masuk;
-  return status(d.tgl).k===filter;
+  return status(d).k===filter;
 }
 function render(){
   const aktif = urut();
   const hitung = {exp:0,segera:0,pantau:0,aman:0};
   let rhMasuk=0, rhBelum=0;
   aktif.forEach(d => {
-    hitung[status(d.tgl).k]++;
+    hitung[status(d).k]++;
     const r = infoRH(d);
     if (r.ada){ r.masuk ? rhMasuk++ : rhBelum++; }
   });
 
   const tombol = [
-    ["exp","Expired","s-exp"],["segera","≤ "+BATAS_SEGERA+" hari","s-segera"],
+    ["exp","Wajib tarik","s-exp"],["segera","≤ "+BATAS_SEGERA+" hari","s-segera"],
     ["pantau","≤ "+BATAS_PANTAU+" hari","s-pantau"],["aman","Aman","s-aman"]
   ];
   $("ringkas").innerHTML = tombol.map(([k,l,c]) =>
@@ -333,7 +339,7 @@ function render(){
     return;
   }
   $("daftar").innerHTML = tampil.map(d => {
-    const s = status(d.tgl);
+    const s = status(d);
     const rh = teksRH(d);
     return `<div class="item ${s.k}">
       <div class="nama">${esc(d.nama)}</div>
@@ -342,6 +348,7 @@ function render(){
       <div class="rhnote ${rh.k}">${rh.t}</div>
       <div class="aksi">
         <button type="button" class="btn-abu" data-edit="${d.id}">✏️ Edit</button>
+        <button type="button" class="btn-abu" data-ingat="${d.id}">⏰ Ingatkan</button>
         <button type="button" class="btn-abu" data-selesai="${d.id}">✔ Sudah ditarik/habis</button>
         <button type="button" class="btn-abu" data-hapus="${d.id}">🗑 Hapus</button>
       </div></div>`;
@@ -351,6 +358,9 @@ function render(){
     tanya("✔ Sudah ditarik/habis?", `"${it.nama}" akan ditandai selesai dan hilang dari daftar pantauan.`, "Ya, sudah", () => {
       it.selesai = true; it.u = Date.now(); simpanData(); render(); toast("Ditandai selesai");
     });
+  });
+  $("daftar").querySelectorAll("[data-ingat]").forEach(b => b.onclick = () => {
+    const it = data.find(x => String(x.id)===b.dataset.ingat); if(it) buatPengingat([it]);
   });
   $("daftar").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => bukaEdit(b.dataset.edit));
   $("daftar").querySelectorAll("[data-hapus]").forEach(b => b.onclick = () => {
@@ -383,7 +393,7 @@ function buatLaporan(){
     const r=infoRH(d);
     return ` | RH ${r.rh} hari | tarik sebelum ${formatTgl(r.tglTarik)} (${r.sisa} hari lagi)`;
   });
-  blok("⚪ RH BELUM DIISI", tanpa, d => ` (${status(d.tgl).label})`);
+  blok("⚪ RH BELUM DIISI", tanpa, d => ` (${status(d).label})`);
   return t.trim();
 }
 $("btnWa").onclick = () => {
@@ -401,6 +411,59 @@ $("btnSalin").onclick = async () => {
   try{ await navigator.clipboard.writeText(teks); toast("Laporan disalin"); }
   catch(e){ toast("Gagal menyalin"); }
 };
+
+/* ====== PENGINGAT KALENDER (.ics) ======
+   Tiap barang dibuat acara di kalender HP pada HARI PENARIKAN jam JAM_PENGINGAT,
+   dengan dua alarm: HARI_SEBELUM hari sebelumnya, dan tepat pada hari penarikan. */
+function icsTeks(t){ return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsLipat(baris){
+  const out = []; let b = baris;
+  while (b.length > 70){ out.push(b.slice(0,70)); b = " " + b.slice(70); }
+  out.push(b); return out.join("\r\n");
+}
+function tglIcs(iso){ return iso.replace(/-/g,""); }
+function stempel(){
+  const n = new Date(), z = x => pad(x);
+  return `${n.getUTCFullYear()}${z(n.getUTCMonth()+1)}${z(n.getUTCDate())}T${z(n.getUTCHours())}${z(n.getUTCMinutes())}${z(n.getUTCSeconds())}Z`;
+}
+function acaraIcs(d){
+  const rh = Number(d.rh)||0;
+  const tarik = tambahHari(d.tgl, -rh);
+  const jam = pad(JAM_PENGINGAT);
+  const awal = `${tglIcs(tarik)}T${jam}0000`, akhir = `${tglIcs(tarik)}T${pad(JAM_PENGINGAT)}3000`;
+  const judul = (rh ? "TARIK: " : "CEK EXP: ") + d.nama + (d.rak && d.rak !== "-" ? " (" + d.rak + ")" : "");
+  const ket = `${d.nama}\n${d.rak && d.rak !== "-" ? "Rak: " + d.rak + "\n" : ""}Jumlah: ${d.qty} pcs\nExp: ${formatTgl(d.tgl)}\n` +
+              (rh ? `RH: ${rh} hari\nBatas tarik: ${formatTgl(tarik)}` : "RH belum diisi");
+  const alarm = (pemicu, teks) => ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsTeks(teks),"TRIGGER:"+pemicu,"END:VALARM"];
+  return [
+    "BEGIN:VEVENT",
+    "UID:" + d.id + "@tracker-exp",
+    "DTSTAMP:" + stempel(),
+    "SEQUENCE:" + Math.floor((Number(d.u)||0)/1000),
+    "DTSTART:" + awal,
+    "DTEND:" + akhir,
+    "SUMMARY:" + icsTeks(judul),
+    "DESCRIPTION:" + icsTeks(ket),
+    ...alarm("-P" + HARI_SEBELUM + "D", "Besok batas tarik: " + d.nama),
+    ...alarm("PT0S", "Hari ini wajib tarik/retur: " + d.nama),
+    "END:VEVENT"
+  ].map(icsLipat).join("\r\n");
+}
+function buatPengingat(daftarItem){
+  const layak = daftarItem.filter(d => sisaTarik(d) >= 0);
+  const lewat = daftarItem.length - layak.length;
+  if (!layak.length){ toast(daftarItem.length > 1 ? "Semua barang sudah lewat batas tarik" : "Batas tarik sudah lewat, tidak perlu pengingat"); return; }
+  const isi = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tracker Exp//ID","CALSCALE:GREGORIAN","METHOD:PUBLISH"]
+    .concat(layak.map(acaraIcs)).concat(["END:VCALENDAR"]).join("\r\n") + "\r\n";
+  const nama = layak.length === 1 ? "pengingat-" + layak[0].nama.replace(/[^\w]+/g,"-").slice(0,30) + ".ics" : "pengingat-tarik-exp.ics";
+  const blob = new Blob([isi], {type:"text/calendar;charset=utf-8"});
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = u; a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+  toast(`File pengingat (${layak.length} barang)${lewat ? ", " + lewat + " dilewati karena sudah lewat" : ""} diunduh. Buka file itu, lalu simpan ke Kalender.`);
+}
+$("btnIngatSemua").onclick = () => buatPengingat(urut());
 
 /* ====== KONFIRMASI YA/TIDAK ====== */
 let aksiYa = null;
