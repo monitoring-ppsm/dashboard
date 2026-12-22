@@ -149,6 +149,7 @@
       <summary>Melihat hasil</summary>
       <ul>
         <li><b>Pencapaian per toko</b> dan <b>Monitoring dashboard</b>: pencapaian dan penjualan, data ikut berubah setelah laporan terkirim.</li>
+        <li><b>ACV Sales &amp; GM</b>: ACV net sales dan GM tiap toko, diurutkan dari tertinggi. Angka hijau berarti masih di jalur target sampai akhir bulan, merah berarti di bawah jalur. Data diperbarui otomatis.</li>
         <li><b>Target PPSM</b>: pilih periode, lalu pilih toko.</li>
         <li><b>Monitoring PL</b>: total PL tiap toko dari tanggal 1 sampai hari ini, pastikan pengisian sesuai di LAPORAN SALES.</li>
       </ul>
@@ -185,6 +186,8 @@ const MENU = [
     link:"dashboard.html", ikon:"toko" },
   { nama:"Monitoring Dashboard",ket:"Tab Dashboard dari spreadsheet, auto update",
     link:"tab-dashboard.html", ikon:"dash" },
+  { nama:"ACV Sales & GM",      ket:"ACV net sales dan GM tiap toko, urut tertinggi, auto update",
+    link:"acv.html", ikon:"acv" },
   { nama:"Target PPSM",         ket:"Target tiap toko per periode",
     link:"target.html", ikon:"target" },
   { nama:"Monitoring PL",       ket:"Total PL tiap toko tanggal 1 sampai hari ini",
@@ -217,6 +220,10 @@ const IKON = {
   dash: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <path d="M8 8v48h48"/>
     <rect x="15" y="36" width="9" height="20" fill="#2f6fe0"/><rect x="29" y="24" width="9" height="32" fill="#f4b400"/><rect x="43" y="14" width="9" height="42" fill="#d90429"/></svg>`,
+  acv: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="8" y="8" width="48" height="48" rx="9" fill="#e8f7ee"/>
+    <circle cx="23" cy="23" r="6" fill="#f4b400"/><circle cx="41" cy="41" r="6" fill="#1f9d55"/>
+    <path d="M17 47L47 17" stroke="#d90429"/></svg>`,
   target: `<svg viewBox="0 0 64 64" fill="none" stroke="${T}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <circle cx="30" cy="34" r="22" fill="#fff"/><circle cx="30" cy="34" r="15" fill="#f4b400"/>
     <circle cx="30" cy="34" r="8" fill="#d90429"/><circle cx="30" cy="34" r="2.5" fill="#fff"/>

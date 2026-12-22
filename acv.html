@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACV Sales &amp; GM - Monitoring Area</title>
+<meta name="theme-color" content="#d9191f">
+<link rel="icon" href="monitoring-192.png">
+<link rel="apple-touch-icon" href="monitoring-192.png">
+<style>
+  :root{
+    --merah:#d9191f; --biru:#0b4a9e; --tinta:#1b2145; --kartu:#fbf8fc;
+    --latar:#a9d9e0; --abu:#5a6180; --garis:#dfe3ec;
+    --hijau:#14803f; --hijau-muda:#dff4e7; --merah-muda:#fde4e5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);
+    min-height:100vh;background-color:var(--latar);
+    background-image:
+      radial-gradient(circle at 20% 20%,rgba(255,255,255,.35) 0 2px,transparent 3px),
+      radial-gradient(circle at 70% 60%,rgba(255,255,255,.3) 0 2px,transparent 3px);
+    background-size:46px 46px,62px 62px;
+  }
+  header{background:#fff;border-bottom:3px solid var(--merah);padding:10px 14px}
+  header .dalam{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .kembali{width:36px;height:36px;border-radius:10px;background:var(--merah);display:grid;place-items:center;flex:none;text-decoration:none}
+  .kembali svg{width:20px;height:20px}
+  .kembali:focus-visible{outline:3px solid var(--biru);outline-offset:2px}
+  header h1{margin:0;font-size:1.05rem;letter-spacing:.06em;color:var(--biru);text-transform:uppercase}
+  main{padding:18px 14px 40px;max-width:560px;margin:0 auto}
+  .judul{margin:0 2px 2px;font-size:1.25rem}
+  .sub{margin:0 2px 14px;color:#2f4a55;font-size:.92rem}
+
+  .ringkas{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:.84rem;line-height:1.55}
+  .ringkas b{font-size:.95rem}
+  .ringkas .acuan{margin:6px 0 0;color:var(--abu)}
+  .ringkas .kunci{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .ringkas .kunci span{display:inline-flex;align-items:center;gap:6px}
+  .ringkas i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1.5px solid var(--tinta)}
+  .ringkas i.h{background:var(--hijau)} .ringkas i.m{background:var(--merah)}
+  .bar-atas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;font-size:.78rem;color:#2f4a55}
+  .bar-atas button{font:inherit;font-weight:700;font-size:.8rem;border:2px solid var(--tinta);background:#fff;color:var(--tinta);border-radius:10px;padding:7px 12px;cursor:pointer}
+  .bar-atas button:active{background:#e8eaf0}
+  .bar-atas button:focus-visible{outline:3px solid var(--merah);outline-offset:2px}
+
+  .daftar{display:grid;gap:16px}
+  .toko{
+    background:var(--kartu);border:2.5px solid var(--tinta);border-radius:18px;box-shadow:4px 5px 0 var(--tinta);
+    padding:14px 14px 12px;
+  }
+  .kepala{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .no{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--tinta);background:#fff;display:grid;place-items:center;font-weight:800;font-size:1rem}
+  .toko:nth-child(1) .no{background:#f4b400}
+  .kepala b{display:block;font-size:1rem;line-height:1.2}
+  .kepala small{color:var(--abu);font-size:.76rem}
+
+  .blok{padding:10px 0;border-top:1px solid var(--garis)}
+  .blok:first-of-type{border-top:0;padding-top:0}
+  .atas{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .atas .nama{font-weight:700;font-size:.9rem}
+  .acv{font-size:1.45rem;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .acv.ok{color:var(--hijau)} .acv.low{color:var(--merah)}
+  .status{display:inline-block;margin-left:6px;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:99px;vertical-align:middle;letter-spacing:0}
+  .status.ok{background:var(--hijau-muda);color:var(--hijau)}
+  .status.low{background:var(--merah-muda);color:var(--merah)}
+
+  .jalur{position:relative;height:12px;background:#e6e8f0;border:2px solid var(--tinta);border-radius:99px;overflow:visible;margin:2px 0 8px}
+  .jalur .isi{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+  .jalur .isi.ok{background:var(--hijau)} .jalur .isi.low{background:var(--merah)}
+  .jalur .tanda{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--tinta);border-radius:2px}
+
+  .angka{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .angka div{font-size:.72rem;color:var(--abu)}
+  .angka strong{display:block;font-size:.92rem;color:var(--tinta);font-variant-numeric:tabular-nums;margin-top:1px}
+
+  .pesan{background:#fff;border:2px dashed var(--tinta);border-radius:14px;padding:16px;text-align:center;font-size:.9rem;line-height:1.5}
+  .pesan b{display:block;margin-bottom:4px}
+  .pesan.galat{border-color:var(--merah)}
+  .rangka{height:190px;border-radius:18px;background:linear-gradient(90deg,#f2eef6 0,#fff 50%,#f2eef6 100%);background-size:200% 100%;border:2.5px solid var(--garis);animation:kilau 1.2s linear infinite}
+  @keyframes kilau{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){ .rangka{animation:none} }
+</style>
+</head>
+<body>
+
+<header><div class="dalam">
+  <a class="kembali" href="index.html" aria-label="Kembali ke menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <h1>ACV Sales &amp; GM</h1>
+</div></header>
+
+<main>
+  <h2 class="judul">ACV tiap toko</h2>
+  <p class="sub" id="sub">Toko diurutkan dari ACV net sales tertinggi sampai terendah.</p>
+
+  <section class="ringkas" id="ringkas" hidden aria-live="polite"></section>
+
+  <div class="bar-atas">
+    <span id="waktu">Memuat data...</span>
+    <button type="button" id="btnMuat">Muat ulang</button>
+  </div>
+
+  <div class="daftar" id="daftar" aria-busy="true">
+    <div class="rangka"></div><div class="rangka"></div><div class="rangka"></div>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   PENGATURAN
+   - SHEET_ID : ID spreadsheet PPSM_MUROD
+   - TAB      : nama tab sumber
+   - Spreadsheet harus dibagikan "Siapa saja yang memiliki link: Pelihat"
+     supaya portal bisa membacanya.
+   ============================================================ */
+const SHEET_ID = "1uUY4u5r49OeQ8f6ddGCaoP9wr2xogWCT7tjc27NpueA";
+const TAB = "ACV TOKO";
+const REFRESH_MENIT = 5;
+const KUNCI_SIMPAN = "acv_toko_cache";
+
+const $ = id => document.getElementById(id);
+
+/* ---------- baca CSV ---------- */
+function parseCSV(teks){
+  const baris = []; let r = [], s = "", q = false;
+  for (let i = 0; i < teks.length; i++){
+    const c = teks[i];
+    if (q){
+      if (c === '"'){ if (teks[i+1] === '"'){ s += '"'; i++; } else q = false; }
+      else s += c;
+    } else if (c === '"') q = true;
+    else if (c === ","){ r.push(s); s = ""; }
+    else if (c === "\n"){ r.push(s); baris.push(r); r = []; s = ""; }
+    else if (c !== "\r") s += c;
+  }
+  if (s !== "" || r.length){ r.push(s); baris.push(r); }
+  return baris;
+}
+/* angka format Indonesia: 1.234.567 atau 62,90% */
+function angka(t){
+  if (t == null) return NaN;
+  t = String(t).replace(/[%\sRp]/g, "");
+  if (!t) return NaN;
+  return parseFloat(t.replace(/\./g, "").replace(",", "."));
+}
+const rupiah = n => isFinite(n) ? "Rp " + Math.round(n).toLocaleString("id-ID") : "-";
+const persen = n => isFinite(n) ? n.toLocaleString("id-ID", {minimumFractionDigits:2, maximumFractionDigits:2}) + "%" : "-";
+
+/* ---------- ubah baris sheet menjadi daftar toko ---------- */
+function olah(baris){
+  const hariData = parseInt((baris[0] || [])[8], 10);
+  const hariBulan = parseInt((baris[1] || [])[8], 10);
+  const toko = [];
+  for (let i = 0; i < baris.length; i++){
+    const m = (baris[i][0] || "").match(/^(\d+)\.\s+(.*)\s+\(([A-Za-z0-9]+)\)\s*$/);
+    if (!m) continue;
+    let ns = null, gm = null;
+    for (let j = i + 1; j <= i + 4 && j < baris.length; j++){
+      const a = (baris[j][0] || "").trim();
+      if (a.indexOf("NET SALES") === 0) ns = baris[j];
+      else if (a === "GM %") gm = baris[j];
+    }
+    if (!ns || !gm) continue;
+    toko.push({
+      nama: m[2].trim(), kode: m[3],
+      nsTarget: angka(ns[1]), nsAktual: angka(ns[2]), nsAcv: angka(ns[3]),
+      gmTarget: angka(gm[1]), gmAktual: angka(gm[2]), gmAcv: angka(gm[3])
+    });
+  }
+  /* urut dari ACV net sales tertinggi ke terendah */
+  toko.sort((a, b) => (isFinite(b.nsAcv) ? b.nsAcv : -1) - (isFinite(a.nsAcv) ? a.nsAcv : -1));
+  return { toko, hariData, hariBulan };
+}
+
+/* ---------- tampilkan ---------- */
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function gambar(d, dariCache){
+  const { toko, hariData, hariBulan } = d;
+  if (!toko.length){ galat("Data toko belum terbaca", "Tab ACV TOKO kosong atau formatnya berubah."); return; }
+
+  /* acuan jalur: ACV net sales harus minimal sebesar porsi hari yang sudah berjalan.
+     Contoh: data sampai tgl 21 dari 31 hari -> acuan 67,7% */
+  const acuan = (hariData > 0 && hariBulan > 0) ? (hariData / hariBulan) * 100 : 0;
+  const nsOk = t => isFinite(t.nsAcv) && t.nsAcv >= acuan;
+  const gmOk = t => isFinite(t.gmAcv) && t.gmAcv >= 100;
+
+  const jumlahOk = toko.filter(nsOk).length;
+  const r = $("ringkas");
+  r.hidden = false;
+  r.innerHTML =
+    "<b>" + jumlahOk + " dari " + toko.length + " toko masih di jalur target bulan ini</b>" +
+    '<p class="acuan">Data sampai tanggal ' + (hariData || "-") + " dari " + (hariBulan || "-") +
+    " hari. Net sales hijau kalau ACV sudah " + persen(acuan) + " atau lebih. GM hijau kalau ACV 100% atau lebih.</p>" +
+    '<div class="kunci"><span><i class="h"></i>Masih di jalur</span><span><i class="m"></i>Di bawah jalur</span></div>';
+
+  $("daftar").innerHTML = toko.map((t, i) => {
+    const ns = nsOk(t) ? "ok" : "low", gm = gmOk(t) ? "ok" : "low";
+    const lebar = Math.max(0, Math.min(100, isFinite(t.nsAcv) ? t.nsAcv : 0));
+    return '<article class="toko">' +
+      '<div class="kepala"><span class="no">' + (i + 1) + '</span><div><b>' + esc(t.nama) + '</b><small>' + esc(t.kode) + '</small></div></div>' +
+
+      '<div class="blok"><div class="atas"><span class="nama">Net sales</span>' +
+        '<span><span class="acv ' + ns + '">' + persen(t.nsAcv) + '</span>' +
+        '<span class="status ' + ns + '">' + (ns === "ok" ? "Di jalur" : "Di bawah jalur") + '</span></span></div>' +
+        '<div class="jalur" role="img" aria-label="ACV net sales ' + persen(t.nsAcv) + ', acuan ' + persen(acuan) + '">' +
+          '<div class="isi ' + ns + '" style="width:' + lebar + '%"></div>' +
+          (acuan ? '<div class="tanda" style="left:calc(' + Math.min(acuan, 100) + '% - 1px)"></div>' : "") +
+        '</div>' +
+        '<div class="angka"><div>Target<strong>' + rupiah(t.nsTarget) + '</strong></div><div>Aktual<strong>' + rupiah(t.nsAktual) + '</strong></div></div></div>' +
+
+      '<div class="blok"><div class="atas"><span class="nama">GM %</span>' +
+        '<span><span class="acv ' + gm + '">' + persen(t.gmAcv) + '</span>' +
+        '<span class="status ' + gm + '">' + (gm === "ok" ? "Tercapai" : "Belum tercapai") + '</span></span></div>' +
+        '<div class="angka"><div>Target<strong>' + persen(t.gmTarget) + '</strong></div><div>Aktual<strong>' + persen(t.gmAktual) + '</strong></div></div></div>' +
+    '</article>';
+  }).join("");
+  $("daftar").setAttribute("aria-busy", "false");
+}
+
+function galat(judul, isi){
+  $("ringkas").hidden = true;
+  $("daftar").setAttribute("aria-busy", "false");
+  $("daftar").innerHTML = '<div class="pesan galat" role="alert"><b>' + esc(judul) + "</b>" + esc(isi) + "</div>";
+}
+
+/* ---------- ambil data ---------- */
+let sedangMuat = false;
+async function muat(){
+  if (sedangMuat) return;
+  sedangMuat = true;
+  $("btnMuat").disabled = true;
+  const url = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+              "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(TAB) + "&_=" + Date.now();
+  try{
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const teks = await res.text();
+    if (teks.trim().charAt(0) === "<") throw new Error("akses");
+    const d = olah(parseCSV(teks));
+    gambar(d, false);
+    try{ localStorage.setItem(KUNCI_SIMPAN, JSON.stringify({ d, t: Date.now() })); }catch(e){}
+    $("waktu").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID", {hour:"2-digit", minute:"2-digit"});
+  }catch(e){
+    let simpan = null;
+    try{ simpan = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) || "null"); }catch(x){}
+    if (simpan && simpan.d){
+      gambar(simpan.d, true);
+      $("waktu").textContent = "Tidak tersambung. Data tersimpan " +
+        new Date(simpan.t).toLocaleString("id-ID", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+    } else {
+      galat("Data belum bisa dibuka",
+        "Pastikan HP tersambung internet dan spreadsheet sudah dibagikan dengan akses lihat untuk siapa saja yang punya link. Lalu tekan Muat ulang.");
+      $("waktu").textContent = "Gagal memuat";
+    }
+  }finally{
+    sedangMuat = false;
+    $("btnMuat").disabled = false;
+  }
+}
+
+$("btnMuat").addEventListener("click", muat);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) muat(); });
+setInterval(() => { if (!document.hidden) muat(); }, REFRESH_MENIT * 60 * 1000);
+muat();
+</script>
+</body>
+</html>
