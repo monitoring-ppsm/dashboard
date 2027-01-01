@@ -178,7 +178,7 @@ const FIELDS = [
 const $ = id => document.getElementById(id);
 // ============ PENGATURAN BAWAAN (isi di sini sekali, berlaku untuk semua HP) ============
 const CONFIG = {
-  url: "https://script.google.com/macros/s/AKfycbx_nm0zN31VpnR7UVukcjEMlfkf2qqIu9DDWE8Y-0bEV78-MtxkFpVe_0SDRadMEUVU/exec",   // URL Web App Apps Script, berakhiran /exec
+  url: "https://script.google.com/macros/s/AKfycbxpp4wHIgaFNST0G3JpOtIZMV9MrDDuEObz7wFVHo0kXYiWOo2XxuP8KQdLXNVS_1eg/exec",   // URL Web App Apps Script, berakhiran /exec
   pin: "181818",           // sama dengan PIN di Script Properties
   sheetId: "15lR6UBM2Gfw84qqLpcjDAZn96g5YWsK_WzvESafQ5mI", // ID Google Sheet (TDP JAN 27)
   tab: "SALES,PL,VOUCHER",
@@ -193,8 +193,11 @@ function mergeCfg(o) { const c = { ...CONFIG }; Object.keys(o || {}).forEach(k =
 let cfg = mergeCfg(null);
 try {
   const o = JSON.parse(localStorage.getItem("lapor_cfg2") || "{}");
-  // HP yang masih menyimpan link TDP lama dipindahkan ke link bawaan yang baru
-  if (o.sheetId === "1TVMqNk4Qa-5vYDeOjHZxn4qeIZQZ85ioikVpd9ROEJU") { delete o.sheetId; localStorage.setItem("lapor_cfg2", JSON.stringify(o)); }
+  // HP yang masih menyimpan link lama dipindahkan ke pengaturan bawaan yang baru
+  let lama = false;
+  if (o.sheetId === "1TVMqNk4Qa-5vYDeOjHZxn4qeIZQZ85ioikVpd9ROEJU") { delete o.sheetId; lama = true; }
+  if (o.url === "https://script.google.com/macros/s/AKfycbx_nm0zN31VpnR7UVukcjEMlfkf2qqIu9DDWE8Y-0bEV78-MtxkFpVe_0SDRadMEUVU/exec") { delete o.url; lama = true; }
+  if (lama) localStorage.setItem("lapor_cfg2", JSON.stringify(o));
   cfg = mergeCfg(o);
 } catch (e) {}
 let stores = [], sel = -1, overwriteOk = false, photoFile = null, curDay = new Date().getDate();
