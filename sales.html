@@ -180,7 +180,7 @@ const $ = id => document.getElementById(id);
 const CONFIG = {
   url: "https://script.google.com/macros/s/AKfycbx_nm0zN31VpnR7UVukcjEMlfkf2qqIu9DDWE8Y-0bEV78-MtxkFpVe_0SDRadMEUVU/exec",   // URL Web App Apps Script, berakhiran /exec
   pin: "181818",           // sama dengan PIN di Script Properties
-  sheetId: "1TVMqNk4Qa-5vYDeOjHZxn4qeIZQZ85ioikVpd9ROEJU", // ID Google Sheet (TDP DESEMBER)
+  sheetId: "15lR6UBM2Gfw84qqLpcjDAZn96g5YWsK_WzvESafQ5mI", // ID Google Sheet (TDP JAN 27)
   tab: "SALES,PL,VOUCHER",
   base: 6,   // baris toko pertama di tanggal 1
   gap: 22,   // jarak baris antar tanggal
@@ -191,7 +191,12 @@ const CONFIG = {
 // =========================================================================================
 function mergeCfg(o) { const c = { ...CONFIG }; Object.keys(o || {}).forEach(k => { if (o[k] !== "" && o[k] != null) c[k] = o[k]; }); return c; }
 let cfg = mergeCfg(null);
-try { cfg = mergeCfg(JSON.parse(localStorage.getItem("lapor_cfg2") || "{}")); } catch (e) {}
+try {
+  const o = JSON.parse(localStorage.getItem("lapor_cfg2") || "{}");
+  // HP yang masih menyimpan link TDP lama dipindahkan ke link bawaan yang baru
+  if (o.sheetId === "1TVMqNk4Qa-5vYDeOjHZxn4qeIZQZ85ioikVpd9ROEJU") { delete o.sheetId; localStorage.setItem("lapor_cfg2", JSON.stringify(o)); }
+  cfg = mergeCfg(o);
+} catch (e) {}
 let stores = [], sel = -1, overwriteOk = false, photoFile = null, curDay = new Date().getDate();
 
 function fillCfg() { $("cUrl").value = cfg.url; $("cPin").value = cfg.pin; $("cLink").value = cfg.sheetId ? "https://docs.google.com/spreadsheets/d/" + cfg.sheetId + "/edit" : ""; $("cTab").value = cfg.tab; $("cBase").value = cfg.base; $("cGap").value = cfg.gap; }
