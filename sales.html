@@ -82,11 +82,11 @@ textarea{width:100%;margin-top:10px;padding:10px;border:1px solid var(--bd);bord
 <div id="who" style="font-weight:700;margin-bottom:8px">Pilih toko dulu di daftar</div>
 <div class="grid">
 <button type="button" class="alt" id="btnLive">📷 Kamera langsung</button>
-<label class="btn" for="gal">🖼️ Galeri</label>
+<label class="btn" for="gal">🖼️ Galeri (bisa 2 foto)</label>
 </div>
 <label class="btn" for="cam" style="margin-top:8px">Kamera bawaan HP (cadangan)</label>
 <input id="cam" class="hidefile" type="file" accept="image/*" capture="environment">
-<input id="gal" class="hidefile" type="file" accept="image/*">
+<input id="gal" class="hidefile" type="file" accept="image/*" multiple>
 <img id="prev" alt="Pratinjau foto laporan">
 <div style="height:10px"></div>
 <button id="read" class="alt" disabled>Baca ulang foto</button>
@@ -329,7 +329,32 @@ function setPhoto(f) {
   if (f) readPhoto();
 }
 $("cam").addEventListener("change", () => setPhoto($("cam").files[0]));
-$("gal").addEventListener("change", () => setPhoto($("gal").files[0]));
+$("gal").addEventListener("change", async () => {
+  const files = [...$("gal").files];
+  if (!files.length) return;
+  $("gal").value = "";
+  if (files.length > 2) { $("readMsg").className = "msg er"; $("readMsg").textContent = "Pilih maksimal 2 foto."; return; }
+  if (files.length === 1) { setPhoto(files[0]); return; }
+  photoFile = null; $("read").disabled = true; $("prev").style.display = "none";
+  $("readMsg").className = "msg"; $("readMsg").textContent = "Menggabungkan 2 foto…";
+  try { setPhoto(await gabung(files)); }
+  catch (e) { $("readMsg").className = "msg er"; $("readMsg").textContent = "Gagal menggabungkan foto: " + e.message; }
+});
+// 2 foto disatukan jadi 1 gambar: foto tegak dijejer, foto mendatar ditumpuk
+async function gabung(files) {
+  const bmps = await Promise.all(files.map(f => createImageBitmap(f)));
+  const size = bmps.map(b => { const k = Math.min(1, 1800 / Math.max(b.width, b.height)); return [Math.round(b.width * k), Math.round(b.height * k)]; });
+  const jejer = size.every(([w, h]) => h >= w), gap = 24;
+  const W = jejer ? size[0][0] + size[1][0] + gap : Math.max(size[0][0], size[1][0]);
+  const H = jejer ? Math.max(size[0][1], size[1][1]) : size[0][1] + size[1][1] + gap;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  let pos = 0;
+  bmps.forEach((b, i) => { const [w, h] = size[i]; g.drawImage(b, jejer ? pos : 0, jejer ? 0 : pos, w, h); pos += (jejer ? w : h) + gap; });
+  const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.92));
+  if (!blob) throw new Error("gambar tidak bisa dibuat");
+  return new File([blob], "gabungan.jpg", { type: "image/jpeg" });
+}
 let stream = null;
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } $("camBox").style.display = "none"; }
 $("btnLive").addEventListener("click", async () => {
@@ -347,7 +372,7 @@ $("camShot").addEventListener("click", () => {
 
 async function prep(file) {
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, (file.name === "gabungan.jpg" ? 3600 : 1800) / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", 0.85).split(",")[1];
